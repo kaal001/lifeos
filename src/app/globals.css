@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
 @import "./styles/base-shell.css";
 @import "./styles/dashboard.css";
 @import "./styles/my-day.css";
@@ -14,7 +15,11 @@
 @import "./styles/settings.css";
 @import "./styles/confirmation-dialog.css";
 @import "./styles/late-feature-overrides.css";
+@import "./styles/glass-system.css";
+@import "./styles/walk-tracker.css";
+@import "./styles/academics-visual-fixes.css";
 
+@import "./styles/academics-layout-repair-v2.css";
 /* Fitness routine planner and custom workout editor.
    Main Fitness workspace styles live in ./styles/fitness.css. */
 

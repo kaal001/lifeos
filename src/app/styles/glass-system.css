@@ -1,0 +1,236 @@
+/* LifeOS glass visual system — layered blue glass, shared across workspaces. */
+:root {
+  --background: #edf5ff;
+  --surface: rgba(255, 255, 255, .78);
+  --surface-muted: rgba(224, 238, 253, .78);
+  --foreground: #14243a;
+  --muted: #60758f;
+  --border: rgba(105, 150, 205, .24);
+  --primary: #3976d5;
+  --primary-hover: #2d65bd;
+  --accent: #359be8;
+  --accent-soft: rgba(77, 166, 239, .14);
+  --sidebar: rgba(238, 246, 255, .82);
+  --panel: rgba(255, 255, 255, .76);
+  --line: rgba(105, 150, 205, .22);
+  --success: #168a70;
+  --danger: #c84f68;
+  --shadow: 0 16px 42px rgba(49, 91, 145, .10);
+}
+
+[data-theme="dark"] {
+  --background: #071321;
+  --surface: rgba(13, 29, 49, .78);
+  --surface-muted: rgba(22, 44, 70, .78);
+  --foreground: #edf6ff;
+  --muted: #9bb0ca;
+  --border: rgba(126, 177, 237, .19);
+  --primary: #78aaff;
+  --primary-hover: #9bc0ff;
+  --accent: #56baff;
+  --accent-soft: rgba(74, 169, 239, .16);
+  --sidebar: rgba(7, 20, 36, .84);
+  --panel: rgba(13, 29, 49, .76);
+  --line: rgba(126, 177, 237, .18);
+  --success: #69d9b6;
+  --danger: #ff879b;
+  --shadow: 0 20px 55px rgba(0, 0, 0, .28);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 90px;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 8% 5%, rgba(74, 159, 239, .13), transparent 32%),
+    radial-gradient(ellipse at 92% 18%, rgba(84, 205, 255, .10), transparent 30%),
+    var(--background);
+  transition: background-color .25s ease, color .25s ease;
+}
+
+.lifeos {
+  background:
+    radial-gradient(ellipse at 10% 0%, rgba(69, 147, 226, .12), transparent 34%),
+    radial-gradient(ellipse at 90% 20%, rgba(64, 195, 244, .08), transparent 32%),
+    var(--background);
+}
+
+.sidebar {
+  background: color-mix(in srgb, var(--sidebar) 86%, transparent) !important;
+  border-color: var(--border) !important;
+  backdrop-filter: blur(24px) saturate(155%);
+  -webkit-backdrop-filter: blur(24px) saturate(155%);
+}
+
+.topbar {
+  background: color-mix(in srgb, var(--background) 78%, transparent) !important;
+  border-color: var(--border) !important;
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+}
+
+.workspace-switcher,
+.date-chip,
+.account-menu,
+.mobile-account-menu,
+.panel,
+.stat-card,
+.welcome-section,
+.academics-course-card,
+.academics-course-grade-summary,
+.fitness-session-hero,
+.fitness-summary-card,
+.fitness-form,
+.fitness-routine-panel,
+.fitness-routine-day-navigation,
+.fitness-routine-list-column,
+.fitness-routine-detail,
+.settings-card,
+.settings-next-card,
+.tracker-card,
+.goal-card,
+.analytics-card,
+.personal-growth-card,
+.planner-panel,
+.cloud-data-warning,
+.cloud-load-warning {
+  background: color-mix(in srgb, var(--surface) 88%, transparent) !important;
+  border-color: var(--border) !important;
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, .10);
+  backdrop-filter: blur(20px) saturate(145%);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+}
+
+.welcome-section {
+  background:
+    radial-gradient(ellipse at 86% 18%, rgba(69, 167, 244, .20), transparent 42%),
+    color-mix(in srgb, var(--surface) 86%, transparent) !important;
+  border-radius: 24px;
+  box-shadow: 0 22px 55px rgba(34, 91, 157, .12), inset 0 1px 0 rgba(255,255,255,.22);
+}
+
+.panel,
+.stat-card,
+.academics-course-card,
+.fitness-session-hero,
+.fitness-summary-card,
+.settings-card,
+.fitness-routine-panel {
+  border-radius: 20px;
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+
+.stat-card:hover,
+.academics-course-card:hover,
+.settings-card:hover {
+  transform: perspective(1100px) translateY(-3px);
+  border-color: color-mix(in srgb, var(--accent) 58%, var(--border)) !important;
+  box-shadow: 0 22px 48px rgba(37, 112, 190, .14), inset 0 1px 0 rgba(255,255,255,.14);
+}
+
+.fitness-session-hero {
+  color: var(--foreground) !important;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(69, 167, 244, .20), transparent 48%),
+    color-mix(in srgb, var(--surface) 86%, transparent) !important;
+}
+
+.fitness-summary-card {
+  color: var(--foreground) !important;
+}
+
+.fitness-kicker,
+.fitness-session-heading p,
+.fitness-session-progress > p {
+  color: var(--muted) !important;
+}
+
+input,
+select,
+textarea {
+  border-color: color-mix(in srgb, var(--border) 90%, var(--accent)) !important;
+  background: color-mix(in srgb, var(--surface) 92%, transparent) !important;
+  color: var(--foreground) !important;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 17%, transparent) !important;
+}
+
+.primary-button,
+.planner-submit {
+  background: linear-gradient(115deg, #347bd9, #35a8e8 58%, #59c8e8) !important;
+  border-color: transparent !important;
+  box-shadow: 0 9px 24px rgba(44, 139, 220, .22);
+}
+
+.primary-button:hover:not(:disabled),
+.planner-submit:hover:not(:disabled) {
+  filter: brightness(1.06) saturate(1.08);
+  transform: translateY(-1px);
+}
+
+.lifeos a,
+.lifeos button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lifeos :focus-visible {
+  outline-color: var(--accent);
+}
+
+/* CSS-module surfaces used by the public landing page and authentication screens. */
+body [class*="featureCard"],
+body [class*="workflowCard"],
+body [class*="priceCard"],
+body [class*="formCard"],
+body [class*="preview"],
+body [class*="floatingCard"] {
+  border-color: rgba(104, 165, 226, .25) !important;
+  background: linear-gradient(145deg, rgba(34, 83, 137, .24), rgba(12, 33, 61, .58)) !important;
+  box-shadow: 0 18px 44px rgba(7, 30, 62, .16), inset 0 1px 0 rgba(255, 255, 255, .11);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+}
+
+body [class*="headerCta"],
+body [class*="primaryButton"],
+body [class*="submitButton"],
+body [class*="priceButton"] {
+  border-color: transparent !important;
+  background: linear-gradient(110deg, #347bd9, #35a8e8 58%, #59c8e8) !important;
+  box-shadow: 0 10px 26px rgba(44, 139, 220, .22);
+}
+
+body [class*="heroGradient"] {
+  background: linear-gradient(100deg, #58a5ff, #59d0ed);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dashboard-content > * {
+    animation: lifeos-soft-enter .38s ease both;
+  }
+
+  @keyframes lifeos-soft-enter {
+    from { opacity: 0; transform: translateY(7px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

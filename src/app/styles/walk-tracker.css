@@ -1,0 +1,63 @@
+/* LifeOS GPS walking workspace */
+.walk-workspace { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.walk-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+.walk-header h1 { margin: 5px 0 6px; font-size: clamp(27px, 3vw, 36px); letter-spacing: -1px; }
+.walk-header p { margin: 0; max-width: 650px; color: var(--muted); font-size: 13px; }
+.walk-back-link, .walk-link-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 12px; color: var(--foreground); background: var(--surface); font-size: 12px; font-weight: 650; }
+.walk-back-link:hover, .walk-link-button:hover { border-color: var(--accent); }
+.walk-status-row { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 11px; }
+.walk-status-dot { width: 8px; height: 8px; border-radius: 50%; background: #8ca0b9; box-shadow: 0 0 0 4px rgba(140,160,185,.12); }
+.walk-status-dot.is-live { background: #24c890; box-shadow: 0 0 0 4px rgba(36,200,144,.14); }
+.walk-status-dot.is-paused { background: #e3a43c; box-shadow: 0 0 0 4px rgba(227,164,60,.14); }
+.walk-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.walk-metric, .walk-map-card, .walk-control-card, .walk-history-card { min-width: 0; padding: 18px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); box-shadow: var(--shadow); backdrop-filter: blur(18px) saturate(145%); }
+.walk-metric { display: flex; flex-direction: column; gap: 4px; }
+.walk-metric-label { color: var(--muted); font-size: 10px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+.walk-metric-value { color: var(--foreground); font-size: clamp(22px, 3vw, 32px); font-weight: 800; letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+.walk-metric-unit { color: var(--muted); font-size: 11px; }
+.walk-main-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(250px, .75fr); gap: 16px; align-items: stretch; }
+.walk-map-card { padding: 12px; }
+.walk-map-heading, .walk-card-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 5px 5px 12px; }
+.walk-map-heading strong, .walk-card-heading h2 { margin: 0; font-size: 14px; }
+.walk-map-wrap { position: relative; width: 100%; height: clamp(310px, 44vw, 490px); min-height: 280px; overflow: hidden; border-radius: 15px; background: color-mix(in srgb, var(--surface-muted) 80%, #91bff0 20%); }
+.walk-map { width: 100%; height: 100%; z-index: 1; }
+.walk-map-placeholder { position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center; gap: 8px; color: var(--muted); pointer-events: none; text-align: center; }
+.walk-map-placeholder strong { color: var(--foreground); font-size: 13px; }
+.walk-map-placeholder span { max-width: 240px; font-size: 11px; }
+.walk-map-recenter { position: absolute; z-index: 500; right: 12px; top: 12px; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border: 1px solid rgba(40,70,110,.18); border-radius: 12px; color: #17314d; background: rgba(255,255,255,.94); box-shadow: 0 4px 16px rgba(0,0,0,.14); cursor: pointer; }
+.walk-map .leaflet-control-attribution { font-size: 9px; }
+.walk-control-card { display: flex; flex-direction: column; gap: 14px; }
+.walk-control-card > p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.65; }
+.walk-control-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: auto; }
+.walk-action { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; padding: 9px 12px; border: 1px solid var(--border); border-radius: 12px; color: var(--foreground); background: var(--surface-muted); font-size: 12px; font-weight: 700; cursor: pointer; }
+.walk-action:disabled { opacity: .42; cursor: not-allowed; }
+.walk-action-start { grid-column: 1 / -1; color: #fff; background: linear-gradient(115deg, #2878d5, #26a9e6); border-color: transparent; }
+.walk-action-pause { color: #b9791a; }
+.walk-action-finish { color: #d45169; }
+.walk-gps-note { display: flex; align-items: flex-start; gap: 8px; padding: 10px; border: 1px solid var(--border); border-radius: 12px; color: var(--muted); background: color-mix(in srgb, var(--surface-muted) 70%, transparent); font-size: 10px; line-height: 1.55; }
+.walk-error { margin: 0; padding: 10px 12px; border: 1px solid rgba(207,76,102,.28); border-radius: 12px; color: #d35d73; background: rgba(207,76,102,.08); font-size: 11px; line-height: 1.55; }
+.walk-history-list { display: flex; flex-direction: column; gap: 8px; }
+.walk-history-item { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--border); border-radius: 14px; background: color-mix(in srgb, var(--surface) 88%, transparent); }
+.walk-history-icon { display: grid; place-items: center; flex: 0 0 38px; width: 38px; height: 38px; border-radius: 12px; color: var(--accent); background: var(--accent-soft); }
+.walk-history-copy { display: flex; flex: 1; flex-direction: column; min-width: 0; gap: 2px; }
+.walk-history-copy strong { font-size: 12px; }
+.walk-history-copy span { color: var(--muted); font-size: 10px; }
+.walk-delete-history { display: grid; place-items: center; flex: 0 0 34px; width: 34px; height: 34px; border: 0; border-radius: 9px; color: var(--muted); background: transparent; cursor: pointer; }
+.walk-delete-history:hover { color: #d45169; background: rgba(207,76,102,.09); }
+.walk-empty-history { padding: 18px; color: var(--muted); text-align: center; font-size: 11px; }
+.walk-history-total { color: var(--muted); font-size: 10px; }
+.fitness-walk-link { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 12px; color: var(--foreground); background: color-mix(in srgb, var(--surface) 88%, transparent); font-size: 12px; font-weight: 700; }
+.fitness-walk-link:hover { border-color: var(--accent); color: var(--accent); }
+.fitness-exercise-symbol { display: grid; place-items: center; flex: 0 0 36px; width: 36px; height: 36px; border: 1px solid var(--border); border-radius: 11px; color: var(--accent); background: var(--accent-soft); }
+
+@media (max-width: 900px) {
+  .walk-main-grid { grid-template-columns: minmax(0, 1fr); }
+  .walk-control-card { min-height: auto; }
+}
+@media (max-width: 600px) {
+  .walk-metrics { grid-template-columns: 1fr 1fr; }
+  .walk-metric:first-child { grid-column: 1 / -1; }
+  .walk-map-wrap { height: 340px; }
+  .walk-header { gap: 12px; }
+  .walk-history-item { padding: 10px; }
+}
