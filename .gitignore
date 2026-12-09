@@ -44,3 +44,6 @@ next-env.d.ts
 /Caddyfile
 /recolor-landing-theme.mjs
 *.bak
+
+# Local LifeOS safety backups
+.lifeos-upgrade-backups/

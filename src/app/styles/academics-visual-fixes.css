@@ -1,0 +1,318 @@
+/* LifeOS Academics text wrapping and action-button repair v1 */
+/* Keep assessment content readable: title/actions first row, marks second row. */
+
+.academics-course-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 430px), 1fr)) !important;
+  align-items: start !important;
+  justify-items: stretch !important;
+  justify-content: center !important;
+  gap: 16px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+.academics-course-grid > .academics-course-card {
+  width: 100% !important;
+  max-width: 920px !important;
+  min-width: 0 !important;
+  justify-self: center !important;
+  box-sizing: border-box !important;
+}
+
+.academics-assessment-row {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  grid-template-areas:
+    "main actions"
+    "marks marks" !important;
+  align-items: start !important;
+  column-gap: 12px !important;
+  row-gap: 9px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 15px 0 !important;
+  box-sizing: border-box !important;
+}
+
+.academics-assessment-main-row {
+  grid-area: main !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-start !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+.academics-assessment-main-row .academics-assessment-check {
+  flex: 0 0 24px !important;
+  width: 24px !important;
+  height: 24px !important;
+  margin-top: 1px !important;
+}
+
+.academics-assessment-copy {
+  display: flex !important;
+  flex: 1 1 auto !important;
+  flex-direction: column !important;
+  gap: 7px !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow: visible !important;
+}
+
+.academics-assessment-copy > strong {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  white-space: normal !important;
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
+  hyphens: manual !important;
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+}
+
+.academics-assessment-meta {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 7px 8px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin-top: 0 !important;
+}
+
+.academics-assessment-meta .assessment-type,
+.academics-assessment-meta .assessment-due,
+.academics-assessment-meta .assessment-due-status {
+  flex: 0 1 auto !important;
+  max-width: 100% !important;
+  white-space: normal !important;
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
+  line-height: 1.4 !important;
+}
+
+.academics-assessment-meta .academics-result-button {
+  display: inline-flex !important;
+  flex: 0 0 auto !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  width: auto !important;
+  min-width: 76px !important;
+  min-height: 32px !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 6px 10px !important;
+  white-space: nowrap !important;
+  line-height: 1.25 !important;
+  font-size: 10px !important;
+  cursor: pointer !important;
+}
+
+.academics-assessment-actions {
+  grid-area: actions !important;
+  display: flex !important;
+  flex: 0 0 auto !important;
+  align-items: flex-start !important;
+  justify-content: flex-end !important;
+  gap: 7px !important;
+  min-width: max-content !important;
+  padding: 0 !important;
+}
+
+.academics-assessment-actions > button {
+  display: inline-grid !important;
+  flex: 0 0 38px !important;
+  width: 38px !important;
+  min-width: 38px !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  place-items: center !important;
+  padding: 0 !important;
+  border: 1px solid var(--border, rgba(116, 157, 208, .25)) !important;
+  border-radius: 11px !important;
+  background: var(--surface-muted, rgba(116, 157, 208, .08)) !important;
+  color: var(--muted, #9bb0ca) !important;
+  cursor: pointer !important;
+  transition: background .16s ease, color .16s ease, border-color .16s ease, transform .16s ease !important;
+}
+
+.academics-assessment-actions > .academics-edit-assessment:hover:not(:disabled) {
+  border-color: var(--accent, #56baff) !important;
+  background: var(--accent-soft, rgba(74, 169, 239, .16)) !important;
+  color: var(--accent, #56baff) !important;
+  transform: translateY(-1px);
+}
+
+.academics-assessment-actions > .academics-delete-assessment:hover:not(:disabled) {
+  border-color: rgba(255, 115, 137, .45) !important;
+  background: rgba(255, 115, 137, .12) !important;
+  color: var(--danger, #ff879b) !important;
+  transform: translateY(-1px);
+}
+
+.academics-assessment-actions > button:disabled {
+  cursor: not-allowed !important;
+  opacity: .5 !important;
+}
+
+.academics-assessment-actions > button:focus-visible,
+.academics-add-assessment:focus-visible,
+.academics-assessment-meta .academics-result-button:focus-visible {
+  outline: 2px solid var(--accent, #56baff) !important;
+  outline-offset: 3px !important;
+}
+
+.academics-assessment-marks {
+  grid-area: marks !important;
+  display: grid !important;
+  grid-template-columns: minmax(110px, 1fr) 18px minmax(110px, 1fr) !important;
+  align-items: end !important;
+  gap: 8px !important;
+  width: min(100%, 390px) !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  margin: 0 0 0 34px !important;
+  padding: 0 0 7px !important;
+  border: 0 !important;
+  box-sizing: border-box !important;
+}
+
+.academics-mark-field {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 6px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+.academics-mark-field > span {
+  display: block !important;
+  white-space: nowrap !important;
+  font-size: 11px !important;
+  line-height: 1.35 !important;
+}
+
+.academics-mark-field input {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  min-height: 42px !important;
+  height: 42px !important;
+  padding: 8px 11px !important;
+  box-sizing: border-box !important;
+  font-size: 14px !important;
+}
+
+.academics-mark-divider {
+  align-self: end !important;
+  padding-bottom: 12px !important;
+  text-align: center !important;
+}
+
+.academics-add-assessment {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 9px !important;
+  width: 100% !important;
+  max-width: 250px !important;
+  min-height: 44px !important;
+  margin-top: 14px !important;
+  padding: 10px 16px !important;
+  border: 1px solid color-mix(in srgb, var(--accent, #56baff) 42%, var(--border, #29435f)) !important;
+  border-radius: 12px !important;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--accent, #56baff) 13%, transparent), color-mix(in srgb, var(--primary, #3976d5) 10%, transparent)) !important;
+  color: var(--accent, #56baff) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+  transition: transform .16s ease, border-color .16s ease, background .16s ease, box-shadow .16s ease !important;
+}
+
+.academics-add-assessment:hover {
+  border-color: var(--accent, #56baff) !important;
+  background: color-mix(in srgb, var(--accent, #56baff) 16%, transparent) !important;
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--accent, #56baff) 14%, transparent) !important;
+  transform: translateY(-1px);
+}
+
+.academics-assessment-form .academics-form-actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 10px !important;
+}
+
+.academics-assessment-form .academics-form-actions > button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  min-height: 42px !important;
+  padding: 9px 15px !important;
+  border-radius: 11px !important;
+  font-size: 12px !important;
+  cursor: pointer !important;
+}
+
+@media (max-width: 620px) {
+  .academics-course-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .academics-course-grid > .academics-course-card {
+    max-width: 100% !important;
+  }
+
+  .academics-assessment-row {
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    column-gap: 8px !important;
+    row-gap: 8px !important;
+  }
+
+  .academics-assessment-actions {
+    gap: 5px !important;
+  }
+
+  .academics-assessment-actions > button {
+    flex-basis: 35px !important;
+    width: 35px !important;
+    min-width: 35px !important;
+    height: 35px !important;
+    min-height: 35px !important;
+  }
+
+  .academics-assessment-marks {
+    width: min(100%, 370px) !important;
+    margin-left: 0 !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .academics-assessment-marks {
+    grid-template-columns: minmax(0, 1fr) 14px minmax(0, 1fr) !important;
+    gap: 5px !important;
+  }
+
+  .academics-mark-field input {
+    padding-inline: 8px !important;
+  }
+
+  .academics-add-assessment {
+    max-width: 100% !important;
+  }
+}

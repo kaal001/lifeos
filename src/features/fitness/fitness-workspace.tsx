@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useConfirmDialog } from "@/app/confirm-dialog-provider";
 import { createClient } from "@/lib/supabase/client";
@@ -11,6 +12,11 @@ import {
   ChevronUp,
   Check,
   Dumbbell,
+  Activity,
+  Bike,
+  Footprints,
+  PersonStanding,
+  Waves,
   Plus,
   Pencil,
   Save,
@@ -104,6 +110,26 @@ function isWorkoutDay(value: unknown): value is WorkoutDay {
     Array.isArray(item.exercises) &&
     item.exercises.every(isExercise)
   );
+}
+
+function getExerciseIcon(exerciseName: string) {
+  const name = exerciseName.trim().toLowerCase();
+  if (/\b(walk|walking|run|running|jog|jogging|treadmill|hike|hiking)\b/.test(name)) {
+    return <Footprints size={18} />;
+  }
+  if (/\b(cycl|cycling|cycle|bike|bicycle|spin)\b/.test(name)) {
+    return <Bike size={18} />;
+  }
+  if (/\b(swim|swimming)\b/.test(name)) {
+    return <Waves size={18} />;
+  }
+  if (/\b(yoga|stretch|stretching|mobility|flexibility)\b/.test(name)) {
+    return <PersonStanding size={18} />;
+  }
+  if (/\b(plank|crunch|sit.?up|abs|core)\b/.test(name)) {
+    return <Activity size={18} />;
+  }
+  return <Dumbbell size={18} />;
 }
 
 const FITNESS_DATA_TIMEOUT_MS = 12_000;
@@ -867,6 +893,9 @@ async function deleteExercise(exerciseId: string) {
           </p>
         </div>
 
+        <Link className="fitness-walk-link" href="/fitness/walk">
+          <Footprints size={16} /> Walk Tracker
+        </Link>
         <button
           className="text-button"
           type="button"
@@ -1229,6 +1258,9 @@ async function deleteExercise(exerciseId: string) {
                       </form>
                     ) : (
                       <>
+                        <span className="fitness-exercise-symbol" aria-hidden="true">
+                          {getExerciseIcon(exercise.name)}
+                        </span>
                         <div className="fitness-exercise-copy">
                           <strong>{exercise.name}</strong>
                           <span>

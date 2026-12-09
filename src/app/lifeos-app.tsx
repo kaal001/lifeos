@@ -282,6 +282,11 @@ const FitnessWorkspace = dynamic(
   { loading: WorkspaceLoading },
 );
 
+const WalkTrackerWorkspace = dynamic(
+  () => import("@/features/fitness/walk-tracker-workspace"),
+  { loading: WorkspaceLoading },
+);
+
 const PersonalGrowthWorkspace = dynamic(
   () => import("@/features/personal-growth/personal-growth-workspace"),
   { loading: WorkspaceLoading },
@@ -315,6 +320,7 @@ const sectionPaths: Record<string, string> = {
   Goals: "/goals",
   Academics: "/academics",
   Fitness: "/fitness",
+  "Walk Tracker": "/fitness/walk",
   "Personal Growth": "/personal-growth",
   Analytics: "/analytics",
   Settings: "/settings",
@@ -327,6 +333,7 @@ const pathSections: Record<string, string> = {
   "/goals": "Goals",
   "/academics": "Academics",
   "/fitness": "Fitness",
+  "/fitness/walk": "Walk Tracker",
   "/personal-growth": "Personal Growth",
   "/analytics": "Analytics",
   "/settings": "Settings",
@@ -1396,8 +1403,6 @@ async function addTask(event: FormEvent<HTMLFormElement>) {
     window.alert("Your cloud session is still loading. Please try again.");
     return;
   }
-
-  const id = crypto.randomUUID();
   const currentDateKey = todayKey || getDateKey(new Date());
   const taskDate = newTaskDate || currentDateKey;
 
@@ -1411,11 +1416,9 @@ async function addTask(event: FormEvent<HTMLFormElement>) {
     const { data, error } = await supabase
       .from("tasks")
       .insert({
-        id,
         user_id: cloudUserId,
         title,
         priority: taskPriority,
-        completed: false,
         task_date: taskDate,
       })
       .select("id, title, priority, completed, task_date")
@@ -1865,7 +1868,9 @@ async function addTask(event: FormEvent<HTMLFormElement>) {
             </div>
           )}
 
-            {activeSection === "Fitness" ? (
+            {activeSection === "Walk Tracker" ? (
+              <WalkTrackerWorkspace />
+            ) : activeSection === "Fitness" ? (
               <FitnessWorkspace />
             ) : activeSection === "Trackers" ? (
               <TrackerWorkspace />

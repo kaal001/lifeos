@@ -268,6 +268,7 @@ export default function AcademicsWorkspace() {
     useState<AssessmentDraft>(initialAssessmentDraft);
   const [savingAssessmentEdit, setSavingAssessmentEdit] = useState(false);
   const [assessmentErrors, setAssessmentErrors] = useState<Record<string, string>>({});
+  const [assessmentMarkDrafts, setAssessmentMarkDrafts] = useState<Record<string, string>>({});
   const [gradingScale, setGradingScale] = useState<GradeBand[]>(DEFAULT_GRADING_SCALE);
   const [gradingDraft, setGradingDraft] = useState<GradeBand[]>(DEFAULT_GRADING_SCALE);
   const [gradingLoaded, setGradingLoaded] = useState(false);
@@ -1154,6 +1155,7 @@ function updateAssessmentMarks(
   async function saveAssessmentMarks(
     courseId: string,
     assessmentId: string,
+    overrides?: Partial<Pick<Assessment, "obtainedMarks" | "totalMarks">>,
   ): Promise<boolean> {
     if (!userId) {
       window.alert("Your session was not found. Please sign in again.");
@@ -1174,8 +1176,8 @@ function updateAssessmentMarks(
     assessmentMarksSaveVersions.current.set(key, requestVersion);
 
     const marksToSave = {
-      obtainedMarks: assessment.obtainedMarks,
-      totalMarks: assessment.totalMarks,
+      obtainedMarks: overrides?.obtainedMarks ?? assessment.obtainedMarks,
+      totalMarks: overrides?.totalMarks ?? assessment.totalMarks,
     };
 
     // Queue saves for the same assessment so they cannot race each other.
@@ -1314,6 +1316,74 @@ function updateAssessmentMarks(
       }
     }
   }
+  async function commitObtainedMarks(
+    courseId: string,
+    assessmentId: string,
+    rawValue: string,
+    markAsReceived = false,
+  ): Promise<boolean> {
+    const key = `${courseId}:${assessmentId}`;
+    const course = courses.find((item) => item.id === courseId);
+    const assessment = course?.assessments.find((item) => item.id === assessmentId);
+    if (!course || !assessment) return false;
+
+    const raw = rawValue.trim();
+    const hasDraft = Object.prototype.hasOwnProperty.call(assessmentMarkDrafts, key);
+
+    if (!hasDraft && raw === String(assessment.obtainedMarks)) return true;
+
+    if (raw === "") {
+      // A new/pending assessment with no entered score stays genuinely blank.
+      if (assessment.resultStatus === "Pending" && assessment.obtainedMarks === 0) {
+        setAssessmentMarkDrafts((current) => {
+          const next = { ...current };
+          delete next[key];
+          return next;
+        });
+        setAssessmentErrors((current) => ({ ...current, [courseId]: "" }));
+        return true;
+      }
+
+      setAssessmentMarkDrafts((current) => ({
+        ...current,
+        [key]: String(assessment.obtainedMarks),
+      }));
+      setAssessmentErrors((current) => ({
+        ...current,
+        [courseId]: "Enter obtained marks, or change the result status back to Pending.",
+      }));
+      return false;
+    }
+
+    const parsed = Number(raw);
+    if (!Number.isFinite(parsed) || parsed < 0 || parsed > assessment.totalMarks) {
+      setAssessmentErrors((current) => ({
+        ...current,
+        [courseId]: `Obtained marks must be between 0 and ${assessment.totalMarks}.`,
+      }));
+      return false;
+    }
+
+    updateAssessmentMarks(courseId, assessmentId, "obtainedMarks", raw);
+    const saved = await saveAssessmentMarks(courseId, assessmentId, {
+      obtainedMarks: parsed,
+    });
+
+    setAssessmentMarkDrafts((current) => {
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
+
+    if (!saved) return false;
+
+    setAssessmentErrors((current) => ({ ...current, [courseId]: "" }));
+    if (markAsReceived && assessment.resultStatus === "Pending") {
+      await toggleResultStatus(courseId, assessmentId);
+    }
+    return true;
+  }
+
   async function toggleResultStatus(
     courseId: string,
     assessmentId: string,
@@ -2167,38 +2237,39 @@ async function deleteCourse(courseId: string) {
                                     <span>Obtained</span>
                                     <input
                                         aria-label={`${assessment.title} obtained marks`}
-                                        type="number"
-                                        min="0"
-                                        max={assessment.totalMarks}
-                                        step="any"
-                                        value={assessment.obtainedMarks}
+                                        type="text"
+                                        inputMode="decimal"
+                                        autoComplete="off"
+                                        placeholder={assessment.resultStatus === "Pending" ? "—" : "0"}
+                                        value={
+                                          assessmentMarkDrafts[`${course.id}:${assessment.id}`] ??
+                                          (assessment.resultStatus === "Pending" && assessment.obtainedMarks === 0
+                                            ? ""
+                                            : String(assessment.obtainedMarks))
+                                        }
                                         onChange={(event) =>
-                                          updateAssessmentMarks(
+                                          setAssessmentMarkDrafts((current) => ({
+                                            ...current,
+                                            [`${course.id}:${assessment.id}`]: event.target.value,
+                                          }))
+                                        }
+                                        onBlur={(event) =>
+                                          void commitObtainedMarks(
                                             course.id,
                                             assessment.id,
-                                            "obtainedMarks",
-                                            event.target.value,
+                                            event.currentTarget.value,
                                           )
                                         }
-                                        onBlur={() => saveAssessmentMarks(course.id, assessment.id)}
                                         onKeyDown={(event) => {
-                                        if (event.key !== "Enter") return;
-
-                                        event.preventDefault();
-
-                                        void (async () => {
-                                          const saved = await saveAssessmentMarks(
+                                          if (event.key !== "Enter") return;
+                                          event.preventDefault();
+                                          void commitObtainedMarks(
                                             course.id,
                                             assessment.id,
+                                            event.currentTarget.value,
+                                            true,
                                           );
-
-                                          if (!saved) return;
-
-                                          if (assessment.resultStatus === "Pending") {
-                                            await toggleResultStatus(course.id, assessment.id);
-                                          }
-                                        })();
-                                      }}
+                                        }}
                                     />
                               </label>
 
