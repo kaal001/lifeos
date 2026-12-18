@@ -1,0 +1,221 @@
+/* LIFEOS_OCEAN_GLASS_THEME_AND_LANDING_V8
+   Higher-specificity shell control fixes and consistent Ocean Blue + Beige glass surfaces.
+   Intentionally preserves routes, data, logo, business logic and existing theme toggle.
+*/
+
+/* APP SHELL: override the older combined :is() rules with a more specific selector. */
+.lifeos > .sidebar > .sidebar-controls {
+  display: flex !important;
+  position: relative !important;
+  inset: auto !important;
+  flex: 0 0 auto !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 6px !important;
+  width: auto !important;
+  min-height: 34px !important;
+  margin: 10px 2px 0 !important;
+  padding: 4px 0 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.lifeos > .sidebar > .sidebar-controls::before,
+.lifeos > .sidebar > .sidebar-controls::after {
+  content: none !important;
+  display: none !important;
+}
+
+.lifeos > .sidebar > .sidebar-controls > button {
+  display: inline-flex !important;
+  flex: 0 0 auto !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  width: auto !important;
+  min-width: 0 !important;
+  min-height: 30px !important;
+  padding: 0 8px !important;
+  border: 1px solid transparent !important;
+  border-radius: 9px !important;
+  color: var(--muted) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  font-size: 10px !important;
+  font-weight: 650 !important;
+}
+
+.lifeos > .sidebar > .sidebar-controls > button:hover {
+  color: var(--foreground) !important;
+  border-color: var(--glass-stroke) !important;
+  background: color-mix(in srgb, var(--accent) 13%, transparent) !important;
+  box-shadow: none !important;
+}
+
+.lifeos > .sidebar > .sidebar-controls > button:focus-visible {
+  outline: 2px solid var(--primary) !important;
+  outline-offset: 2px !important;
+}
+
+.lifeos.nav-mode-compact > .sidebar > .sidebar-controls {
+  flex-direction: column !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  margin-top: 10px !important;
+  padding: 0 !important;
+}
+
+.lifeos.nav-mode-compact > .sidebar > .sidebar-controls > button {
+  width: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+  padding: 0 !important;
+}
+
+/* TOPBAR: stable alignment and distinct utility controls, not oversized cards. */
+.lifeos > .main-panel > .topbar {
+  display: flex !important;
+  min-width: 0 !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 14px !important;
+  box-sizing: border-box !important;
+}
+
+.lifeos > .main-panel > .topbar > .breadcrumb {
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+}
+
+.lifeos > .main-panel > .topbar > .topbar-actions {
+  display: flex !important;
+  flex: 0 0 auto !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 8px !important;
+  margin-left: auto !important;
+}
+
+.lifeos > .main-panel > .topbar .date-chip {
+  flex: 0 0 auto !important;
+  min-height: 40px !important;
+  white-space: nowrap !important;
+  border: 1px solid var(--glass-stroke) !important;
+  background: color-mix(in srgb, var(--glass-bg-strong) 72%, transparent) !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight) !important;
+  backdrop-filter: blur(24px) saturate(170%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(170%) !important;
+}
+
+.lifeos > .main-panel > .topbar .icon-button,
+.lifeos > .main-panel > .topbar .notification-button,
+.lifeos > .main-panel > .topbar .theme-toggle {
+  flex: 0 0 40px !important;
+  width: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  padding: 0 !important;
+  border: 1px solid var(--glass-stroke) !important;
+  border-radius: 13px !important;
+  color: var(--foreground) !important;
+  background: color-mix(in srgb, var(--glass-bg-strong) 72%, transparent) !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight) !important;
+  backdrop-filter: blur(24px) saturate(170%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(170%) !important;
+}
+
+/* Shared workspaces: strengthen translucency without making the surfaces unreadable. */
+.lifeos :is(
+  .panel, .stat-card, .welcome-section, .academics-summary-card,
+  .academics-grade-overview, .academics-course-card, .academics-course-grade-card,
+  .academics-current-gpa-card, .academics-previous-gpa-card, .academics-projected-cgpa,
+  .fitness-session-hero, .fitness-summary-card, .fitness-form, .fitness-routine-panel,
+  .tracker-card, .analytics-card, .analytics-panel, .personal-growth-card,
+  .settings-card, .my-day-card, .task-card, .habit-card, .planner-panel
+) {
+  border-color: var(--glass-stroke) !important;
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--glass-bg-strong) 76%, transparent),
+    color-mix(in srgb, var(--surface-muted) 66%, transparent)
+  ) !important;
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight) !important;
+  backdrop-filter: blur(30px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(180%) !important;
+}
+
+.lifeos :is(input, select, textarea) {
+  color: var(--foreground) !important;
+  background: color-mix(in srgb, var(--input-bg) 90%, transparent) !important;
+  border-color: var(--glass-stroke) !important;
+}
+
+.lifeos :is(input, select, textarea)::placeholder {
+  color: var(--muted) !important;
+  opacity: .92 !important;
+}
+
+@media (max-width: 700px) {
+  .lifeos > .sidebar > .sidebar-controls {
+    position: fixed !important;
+    right: 12px !important;
+    bottom: 82px !important;
+    z-index: 90 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .lifeos > .sidebar > .sidebar-controls > button {
+    width: 36px !important;
+    min-width: 36px !important;
+    min-height: 36px !important;
+    padding: 0 !important;
+    border: 1px solid var(--glass-stroke) !important;
+    border-radius: 50% !important;
+    background: color-mix(in srgb, var(--glass-bg-strong) 78%, transparent) !important;
+  }
+
+  .lifeos > .sidebar > .sidebar-controls > button span {
+    display: none !important;
+  }
+
+  .lifeos > .main-panel > .topbar {
+    gap: 7px !important;
+  }
+
+  .lifeos > .main-panel > .topbar > .topbar-actions {
+    gap: 5px !important;
+  }
+
+  .lifeos > .main-panel > .topbar .date-chip {
+    min-height: 35px !important;
+    padding-inline: 8px !important;
+    font-size: 10px !important;
+  }
+
+  .lifeos > .main-panel > .topbar .icon-button,
+  .lifeos > .main-panel > .topbar .notification-button,
+  .lifeos > .main-panel > .topbar .theme-toggle {
+    flex-basis: 35px !important;
+    width: 35px !important;
+    min-width: 35px !important;
+    min-height: 35px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lifeos *, .lifeos *::before, .lifeos *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+}

@@ -1999,3 +1999,795 @@
     border-radius: 11px;
   }
 }
+
+/* LifeOS December visual refinement */
+.page {
+  --bg: #050914;
+  --panel: rgba(10, 20, 39, .74);
+  --line: rgba(125, 177, 237, .19);
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 50% -8%, rgba(50, 139, 228, .19), transparent 39%),
+    radial-gradient(ellipse at 95% 35%, rgba(36, 174, 222, .09), transparent 31%),
+    linear-gradient(180deg, #050914 0%, #070d1a 48%, #050914 100%);
+}
+
+.page::before {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-image:
+    linear-gradient(rgba(133, 174, 225, .035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(133, 174, 225, .035) 1px, transparent 1px);
+  background-size: 66px 66px;
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, .82), transparent 85%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, .82), transparent 85%);
+  content: "";
+  pointer-events: none;
+}
+
+.ambient {
+  position: fixed;
+  opacity: .9;
+}
+
+.ambientOrbOne,
+.ambientOrbTwo,
+.ambientOrbThree {
+  opacity: .17;
+  animation: lifeos-ambient-drift 24s ease-in-out infinite alternate;
+}
+
+.ambientOrbTwo { animation-delay: -8s; }
+.ambientOrbThree { animation-delay: -15s; }
+
+@keyframes lifeos-ambient-drift {
+  from { transform: translate3d(-10px, -8px, 0) scale(.96); }
+  to { transform: translate3d(18px, 22px, 0) scale(1.06); }
+}
+
+.header {
+  top: 12px;
+  min-height: 72px;
+  padding: 0 20px;
+  border: 1px solid rgba(128, 177, 237, .18);
+  border-radius: 20px;
+  background: rgba(7, 14, 28, .76);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .22), inset 0 1px 0 rgba(255, 255, 255, .07);
+  backdrop-filter: blur(26px) saturate(160%);
+  -webkit-backdrop-filter: blur(26px) saturate(160%);
+}
+
+.heroCopy h1 {
+  color: #edf5ff;
+  text-shadow: 0 8px 40px rgba(76, 160, 245, .12);
+}
+
+.heroDescription,
+.sectionHeading > p,
+.workflowHeading > p,
+.pricingCopy > p,
+.faqItem > p {
+  color: #aabbd2;
+}
+
+.featureCard,
+.workflowCard,
+.priceCard,
+.faqItem,
+.finalCta {
+  border-color: rgba(123, 174, 236, .2);
+  background: linear-gradient(145deg, rgba(17, 31, 55, .78), rgba(7, 14, 28, .78));
+  box-shadow: 0 22px 65px rgba(0, 0, 0, .24), inset 0 1px 0 rgba(255, 255, 255, .07);
+  backdrop-filter: blur(24px) saturate(155%);
+  -webkit-backdrop-filter: blur(24px) saturate(155%);
+}
+
+.featureCard:hover,
+.workflowCard:hover,
+.faqItem[open],
+.priceCard:hover {
+  border-color: rgba(103, 190, 255, .42);
+  box-shadow: 0 28px 78px rgba(0, 0, 0, .3), 0 0 32px rgba(61, 157, 236, .08), inset 0 1px 0 rgba(255, 255, 255, .1);
+}
+
+.sectionHeading h2,
+.workflowHeading h2,
+.pricingCopy h2,
+.finalCta h2,
+.featureCard h3,
+.workflowCard h3 {
+  color: #eff6ff;
+}
+
+.featureCard > p,
+.workflowCard p,
+.featureNote,
+.footer > p,
+.copyright {
+  color: #a0b1c7;
+}
+
+.primaryButton,
+.headerCta,
+.priceButton {
+  border: 1px solid rgba(140, 205, 255, .34);
+  color: #04101e !important;
+  background: linear-gradient(112deg, #78c8ff, #63a9ff 58%, #65d9ee);
+  box-shadow: 0 12px 34px rgba(63, 154, 236, .23), inset 0 1px 0 rgba(255, 255, 255, .42);
+  transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+}
+
+.primaryButton:hover,
+.headerCta:hover,
+.priceButton:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+  box-shadow: 0 17px 42px rgba(63, 154, 236, .3), inset 0 1px 0 rgba(255, 255, 255, .5);
+}
+
+.secondaryButton,
+.signInLink,
+.desktopNav a {
+  color: #c0d1e8;
+}
+
+.secondaryButton {
+  border-color: rgba(130, 174, 229, .22);
+  background: rgba(13, 26, 47, .58);
+  backdrop-filter: blur(14px);
+}
+
+.finalCta {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(67, 159, 239, .18), transparent 60%),
+    linear-gradient(145deg, rgba(15, 29, 53, .88), rgba(6, 13, 27, .9));
+}
+
+@media (max-width: 560px) {
+  .header {
+    top: 8px;
+    min-height: 64px;
+    padding: 0 12px;
+    border-radius: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambientOrbOne,
+  .ambientOrbTwo,
+  .ambientOrbThree {
+    animation: none !important;
+  }
+}
+
+/* LIFEOS_OCEAN_BEIGE_LANDING_V5 */
+.page {
+  color: var(--foreground) !important;
+  background:
+    radial-gradient(ellipse at 14% 4%, color-mix(in srgb, var(--accent-blue) 19%, transparent), transparent 36%),
+    radial-gradient(ellipse at 88% 12%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 34%),
+    var(--background) !important;
+}
+.page::before {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  content: "";
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--accent-blue) 8%, transparent), transparent 48%);
+}
+.header {
+  color: var(--foreground) !important;
+  border: 1px solid var(--glass-stroke) !important;
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--glass-bg-strong) 78%, transparent) !important;
+  box-shadow: 0 16px 44px color-mix(in srgb, var(--foreground) 6%, transparent), inset 0 1px 0 var(--glass-highlight) !important;
+  backdrop-filter: blur(30px) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(175%) !important;
+}
+.brandMark, .mockLogo {
+  border-color: var(--glass-stroke) !important;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--accent-blue) 28%, var(--surface)), color-mix(in srgb, var(--surface) 88%, transparent)) !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 8px 24px color-mix(in srgb, var(--accent-blue) 10%, transparent) !important;
+}
+.brandText strong, .brandText small, .brandText, .heroCopy h1,
+.sectionHeading h2, .workflowHeading h2, .pricingCopy h2, .finalCta h2,
+.featureCard h3, .workflowCard h3, .priceCard h3, .mockTopbar strong,
+.mockGreeting h3, .mockMetric > strong, .mockSectionTitle, .mockTask > span:nth-child(2),
+.floatingText strong, .floatingCardFocus strong { color: var(--foreground) !important; }
+.brandText small, .desktopNav a, .signInLink, .footerLinks a,
+.heroDescription, .heroAssurance, .visualStatus, .visualDate, .visualFootnote,
+.sectionHeading > p, .workflowHeading > p, .featureCard > p, .featureNote,
+.workflowCard p, .pricingCopy > p, .priceDescription, .priceFootnote,
+.mockTopbar small, .mockTopbar span, .mockGreeting p, .mockGreeting small,
+.mockMetric > small, .mockMetric > strong span, .mockTask > small,
+.floatingText small, .floatingCardFocus small, .copyright { color: var(--muted) !important; }
+.desktopNav a:hover, .signInLink:hover, .footerLinks a:hover { color: var(--accent) !important; }
+.eyebrow, .featureTag, .sectionKicker, .featureNote svg, .heroAssurance svg,
+.mockSpark, .mockSideActive, .featureIcon, .workflowIcon, .pricePlanIcon,
+.floatingIcon, .focusRing { color: var(--accent) !important; }
+.eyebrow, .featureIcon, .workflowIcon, .pricePlanIcon, .mockSpark,
+.mockAvatar, .floatingIcon, .focusRing {
+  border-color: var(--glass-stroke) !important;
+  background: color-mix(in srgb, var(--accent) 11%, var(--surface)) !important;
+}
+.heroGradient, .sectionHeading h2 span, .workflowHeading h2 span,
+.pricingCopy h2 span, .finalCta h2 span {
+  color: var(--accent) !important;
+  background: linear-gradient(100deg, var(--accent), var(--accent-blue)) !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
+.primaryButton, .priceButton, .headerCta {
+  color: var(--button-primary-text) !important;
+  border: 1px solid color-mix(in srgb, var(--accent) 56%, var(--glass-stroke)) !important;
+  background: linear-gradient(112deg, var(--button-primary-bg), color-mix(in srgb, var(--button-primary-bg) 82%, #FFFFFF)) !important;
+  box-shadow: 0 12px 30px color-mix(in srgb, var(--accent) 17%, transparent), inset 0 1px 0 rgba(255,255,255,.58) !important;
+}
+.primaryButton:hover, .priceButton:hover, .headerCta:hover { background: var(--button-primary-hover) !important; }
+.secondaryButton {
+  color: var(--foreground) !important;
+  border-color: var(--glass-stroke) !important;
+  background: color-mix(in srgb, var(--glass-bg-strong) 75%, transparent) !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight) !important;
+  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+}
+.mockWindow, .floatingCard, .featureCard, .workflowCard, .priceCard,
+.faqItem, .finalCta, .introStrip, .pricingSection {
+  color: var(--foreground) !important;
+  border-color: var(--glass-stroke) !important;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--glass-bg-strong) 92%, transparent), color-mix(in srgb, var(--surface-muted) 76%, transparent)) !important;
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight) !important;
+  backdrop-filter: blur(28px) saturate(165%);
+  -webkit-backdrop-filter: blur(28px) saturate(165%);
+}
+.mockSidebar { background: color-mix(in srgb, var(--sidebar) 88%, transparent) !important; border-color: var(--glass-stroke) !important; }
+.mockGreeting, .mockMetric, .mockTasks, .priceFeatures li,
+.featureCardBottom, .workflowNumber, .priceDivider { border-color: var(--line) !important; }
+.mockGreeting, .mockMetric, .mockTasks, .priceFeatures li { background: color-mix(in srgb, var(--surface) 84%, transparent) !important; }
+.mockTask, .priceDivider { border-color: var(--line) !important; }
+.miniTrack, .progressTrack { background: color-mix(in srgb, var(--muted) 20%, var(--surface-muted)) !important; }
+.miniTrack span, .progressTrack span { background: linear-gradient(90deg, var(--accent-blue), var(--accent)) !important; }
+.ambientOrbOne, .ambientOrbTwo, .ambientOrbThree, .visualHalo, .priceCardGlow, .finalCtaGlow {
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent-blue) 24%, transparent), transparent 72%) !important;
+}
+.liveDot { background: var(--accent-blue) !important; box-shadow: 0 0 12px color-mix(in srgb, var(--accent-blue) 55%, transparent) !important; }
+.mockTaskCheck { color: var(--button-primary-text) !important; }
+@media (max-width: 700px) {
+  .header { border-radius: 16px; }
+}
+
+/* LIFEOS_OCEAN_BEIGE_LANDING_POLISH_V7
+   Replaces legacy hard-coded blue/black module colours with the shared Ocean + Beige tokens.
+*/
+.page {
+  isolation: isolate;
+  color: var(--foreground) !important;
+  background:
+    radial-gradient(ellipse at 12% 2%, color-mix(in srgb, var(--accent-blue) 18%, transparent), transparent 38%),
+    radial-gradient(ellipse at 88% 18%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 36%),
+    var(--background) !important;
+}
+
+.page::before {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--glass-stroke) 20%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--glass-stroke) 20%, transparent) 1px, transparent 1px) !important;
+  background-size: 72px 72px !important;
+  opacity: .26;
+}
+
+.ambientOrbOne,
+.ambientOrbTwo,
+.ambientOrbThree,
+.visualHalo,
+.priceCardGlow,
+.finalCtaGlow {
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent-blue) 26%, transparent), transparent 72%) !important;
+}
+
+.header {
+  color: var(--foreground) !important;
+  border: 1px solid var(--glass-stroke) !important;
+  border-radius: 22px;
+  background: linear-gradient(115deg, color-mix(in srgb, var(--glass-bg-strong) 92%, transparent), color-mix(in srgb, var(--surface) 78%, transparent)) !important;
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight) !important;
+  backdrop-filter: blur(32px) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(175%) !important;
+}
+
+.brandText strong,
+.footerBrand > strong,
+.heroCopy h1,
+.sectionHeading h2,
+.workflowHeading h2,
+.pricingCopy h2,
+.finalCta h2,
+.featureCard h3,
+.workflowCard h3,
+.priceCard h3,
+.mockTopbar strong,
+.mockGreeting h3,
+.mockMetric > strong,
+.mockSectionTitle,
+.mockTask > span:nth-child(2),
+.floatingText strong,
+.floatingCardFocus strong {
+  color: var(--foreground) !important;
+}
+
+.brandText small,
+.desktopNav a,
+.signInLink,
+.footerLinks a,
+.heroDescription,
+.heroAssurance,
+.visualStatus,
+.visualDate,
+.visualFootnote,
+.sectionHeading > p,
+.workflowHeading > p,
+.featureCard > p,
+.featureNote,
+.workflowCard p,
+.pricingCopy > p,
+.priceDescription,
+.priceFootnote,
+.mockTopbar small,
+.mockTopbar span,
+.mockGreeting p,
+.mockGreeting small,
+.mockMetric > small,
+.mockMetric > strong span,
+.mockTask > small,
+.floatingText small,
+.floatingCardFocus small,
+.copyright,
+.introItems span,
+.introStrip > p,
+.pricingAssurance,
+.featureCardBottom {
+  color: var(--muted) !important;
+}
+
+.desktopNav a:hover,
+.signInLink:hover,
+.footerLinks a:hover {
+  color: var(--accent) !important;
+}
+
+.eyebrow,
+.featureTag,
+.sectionKicker,
+.featureNote svg,
+.heroAssurance svg,
+.mockSpark,
+.mockSideActive,
+.featureIcon,
+.workflowIcon,
+.pricePlanIcon,
+.floatingIcon,
+.focusRing,
+.introItems svg,
+.pricingAssurance svg,
+.scrollCue svg {
+  color: var(--accent) !important;
+}
+
+.eyebrow,
+.featureIcon,
+.workflowIcon,
+.pricePlanIcon,
+.mockSpark,
+.mockAvatar,
+.floatingIcon,
+.focusRing {
+  border-color: var(--glass-stroke) !important;
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface)) !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight) !important;
+}
+
+.heroGradient,
+.sectionHeading h2 span,
+.workflowHeading h2 span,
+.pricingCopy h2 span,
+.finalCta h2 span {
+  color: var(--accent) !important;
+  background: linear-gradient(100deg, var(--accent), var(--accent-blue)) !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+.primaryButton,
+.priceButton,
+.headerCta {
+  color: var(--button-primary-text) !important;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--glass-stroke)) !important;
+  background: linear-gradient(112deg, var(--button-primary-bg), color-mix(in srgb, var(--button-primary-bg) 84%, #FFFFFF)) !important;
+  box-shadow: 0 12px 30px color-mix(in srgb, var(--accent) 16%, transparent), inset 0 1px 0 rgba(255,255,255,.62) !important;
+}
+
+.primaryButton:hover,
+.priceButton:hover,
+.headerCta:hover {
+  color: var(--button-primary-text) !important;
+  background: var(--button-primary-hover) !important;
+}
+
+.secondaryButton {
+  color: var(--foreground) !important;
+  border: 1px solid var(--glass-stroke) !important;
+  background: color-mix(in srgb, var(--glass-bg-strong) 76%, transparent) !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight) !important;
+  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+}
+
+.mockWindow,
+.floatingCard,
+.featureCard,
+.workflowCard,
+.priceCard,
+.faqItem,
+.finalCta,
+.introStrip,
+.pricingSection {
+  color: var(--foreground) !important;
+  border: 1px solid var(--glass-stroke) !important;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--glass-bg-strong) 93%, transparent), color-mix(in srgb, var(--surface-muted) 82%, transparent)) !important;
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight) !important;
+  backdrop-filter: blur(30px) saturate(170%);
+  -webkit-backdrop-filter: blur(30px) saturate(170%);
+}
+
+.featureCard,
+.workflowCard,
+.priceCard,
+.faqItem,
+.finalCta,
+.pricingSection {
+  border-radius: 20px;
+}
+
+.featureCard::before {
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent-blue) 22%, transparent), transparent 72%) !important;
+}
+
+.featureCard:hover,
+.workflowCard:hover,
+.priceCard:hover,
+.faqItem[open] {
+  border-color: color-mix(in srgb, var(--accent) 48%, var(--glass-stroke)) !important;
+  box-shadow: var(--glass-shadow), 0 0 28px color-mix(in srgb, var(--accent-blue) 9%, transparent), inset 0 1px 0 var(--glass-highlight) !important;
+}
+
+.mockSidebar {
+  color: var(--foreground) !important;
+  background: color-mix(in srgb, var(--sidebar) 90%, transparent) !important;
+  border-color: var(--glass-stroke) !important;
+}
+
+.mockGreeting,
+.mockMetric,
+.mockTasks,
+.priceFeatures li {
+  color: var(--foreground) !important;
+  border-color: var(--line) !important;
+  background: color-mix(in srgb, var(--surface) 86%, transparent) !important;
+}
+
+.mockTask,
+.featureCardBottom,
+.workflowNumber,
+.priceDivider {
+  border-color: var(--line) !important;
+}
+
+.mockTaskCheck {
+  color: var(--button-primary-text) !important;
+  background: var(--button-primary-bg) !important;
+}
+
+.mockMetric > strong,
+.priceValue strong {
+  color: var(--foreground) !important;
+}
+
+.pricePlanLabel,
+.priceBadge,
+.priceFeatures li,
+.faqItem summary {
+  color: var(--foreground) !important;
+}
+
+.priceBadge {
+  border-color: var(--glass-stroke) !important;
+  background: color-mix(in srgb, var(--accent-soft) 75%, var(--surface)) !important;
+}
+
+.priceFeatures li > span {
+  color: var(--accent) !important;
+  border-color: var(--glass-stroke) !important;
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface)) !important;
+}
+
+.priceDivider {
+  background: var(--line) !important;
+}
+
+.faqItem summary svg,
+.faqItem[open] summary svg {
+  color: var(--accent) !important;
+}
+
+.miniTrack,
+.progressTrack {
+  background: color-mix(in srgb, var(--muted) 24%, var(--surface-muted)) !important;
+}
+
+.miniTrack span,
+.progressTrack span {
+  background: linear-gradient(90deg, var(--accent-blue), var(--accent)) !important;
+}
+
+.liveDot {
+  background: var(--accent-blue) !important;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent-blue) 55%, transparent) !important;
+}
+
+.footer {
+  border-top-color: var(--line) !important;
+}
+
+.footerBrand .brandIcon {
+  border-color: var(--glass-stroke) !important;
+}
+
+@media (max-width: 700px) {
+  .header {
+    border-radius: 16px;
+  }
+}
+
+/* LIFEOS_OCEAN_GLASS_LANDING_V8
+   CSS-module-scoped landing page surfaces. Uses the exact Ocean Blue + Beige tokens.
+*/
+.page {
+  color: var(--foreground) !important;
+  background:
+    radial-gradient(ellipse at 12% 5%, color-mix(in srgb, var(--accent-blue) 18%, transparent), transparent 36%),
+    radial-gradient(ellipse at 88% 25%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 34%),
+    var(--background) !important;
+}
+
+.header,
+.mockWindow,
+.floatingCard,
+.featureCard,
+.workflowCard,
+.priceCard,
+.faqItem,
+.finalCta,
+.introStrip,
+.pricingSection {
+  color: var(--foreground) !important;
+  border: 1px solid var(--glass-stroke) !important;
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--glass-bg-strong) 74%, transparent),
+    color-mix(in srgb, var(--surface-muted) 66%, transparent)
+  ) !important;
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight) !important;
+  backdrop-filter: blur(34px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(34px) saturate(185%) !important;
+}
+
+.header {
+  border-radius: 22px !important;
+  border-bottom: 1px solid var(--glass-stroke) !important;
+}
+
+.brandText strong,
+.heroCopy h1,
+.sectionHeading h2,
+.workflowHeading h2,
+.pricingCopy h2,
+.finalCta h2,
+.featureCard h3,
+.workflowCard h3,
+.priceCard h3,
+.mockTopbar strong,
+.mockGreeting h3,
+.mockMetric > strong,
+.mockSectionTitle,
+.mockTask > span:nth-child(2),
+.floatingText strong,
+.floatingCardFocus strong {
+  color: var(--foreground) !important;
+}
+
+.brandText small,
+.desktopNav a,
+.signInLink,
+.footerLinks a,
+.heroDescription,
+.heroAssurance,
+.visualStatus,
+.visualDate,
+.visualFootnote,
+.sectionHeading > p,
+.workflowHeading > p,
+.featureCard > p,
+.featureNote,
+.workflowCard p,
+.pricingCopy > p,
+.priceDescription,
+.priceFootnote,
+.mockTopbar small,
+.mockTopbar span,
+.mockGreeting p,
+.mockGreeting small,
+.mockMetric > small,
+.mockMetric > strong span,
+.mockTask > small,
+.floatingText small,
+.floatingCardFocus small,
+.copyright,
+.introItems span,
+.introStrip > p,
+.pricingAssurance,
+.featureCardBottom {
+  color: var(--muted) !important;
+}
+
+.eyebrow,
+.featureTag,
+.sectionKicker,
+.mockSpark,
+.mockSideActive,
+.featureIcon,
+.workflowIcon,
+.pricePlanIcon,
+.floatingIcon,
+.focusRing,
+.introItems svg,
+.pricingAssurance svg,
+.scrollCue svg {
+  color: var(--accent) !important;
+}
+
+.featureIcon,
+.workflowIcon,
+.pricePlanIcon,
+.mockSpark,
+.mockAvatar,
+.floatingIcon,
+.focusRing {
+  border: 1px solid var(--glass-stroke) !important;
+  background: color-mix(in srgb, var(--accent) 13%, var(--surface)) !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight) !important;
+}
+
+.heroGradient,
+.sectionHeading h2 span,
+.workflowHeading h2 span,
+.pricingCopy h2 span,
+.finalCta h2 span {
+  color: var(--accent) !important;
+  background: linear-gradient(100deg, var(--accent), var(--accent-blue)) !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+.primaryButton,
+.priceButton,
+.headerCta {
+  color: var(--button-primary-text) !important;
+  border: 1px solid color-mix(in srgb, var(--accent) 58%, var(--glass-stroke)) !important;
+  background: linear-gradient(115deg, var(--button-primary-bg), var(--button-primary-hover)) !important;
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--accent) 15%, transparent), inset 0 1px 0 rgba(255,255,255,.62) !important;
+}
+
+.secondaryButton {
+  color: var(--foreground) !important;
+  border: 1px solid var(--glass-stroke) !important;
+  background: color-mix(in srgb, var(--glass-bg-strong) 74%, transparent) !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight) !important;
+  backdrop-filter: blur(26px) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(175%) !important;
+}
+
+.featureCard,
+.workflowCard,
+.priceCard,
+.faqItem,
+.finalCta,
+.pricingSection {
+  border-radius: 22px !important;
+}
+
+.featureCard:hover,
+.workflowCard:hover,
+.priceCard:hover,
+.faqItem[open] {
+  border-color: color-mix(in srgb, var(--accent) 56%, var(--glass-stroke)) !important;
+  box-shadow: var(--glass-shadow), 0 0 30px color-mix(in srgb, var(--accent-blue) 12%, transparent), inset 0 1px 0 var(--glass-highlight) !important;
+  transform: translateY(-2px);
+}
+
+.featureCardBottom,
+.workflowNumber,
+.priceDivider {
+  border-color: var(--line) !important;
+}
+
+/* Keep the public feature grid aligned with the user's no-numbering direction. */
+.featureNumber,
+.featureCardNumber,
+.featureCardIndex,
+.workflowNumber {
+  display: none !important;
+}
+
+.mockSidebar,
+.mockGreeting,
+.mockMetric,
+.mockTasks,
+.priceFeatures li {
+  color: var(--foreground) !important;
+  border-color: var(--glass-stroke) !important;
+  background: color-mix(in srgb, var(--surface) 72%, transparent) !important;
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+}
+
+.mockTask,
+.featureCardBottom {
+  border-color: var(--line) !important;
+}
+
+.mockTaskCheck {
+  color: var(--button-primary-text) !important;
+  background: var(--button-primary-bg) !important;
+}
+
+.priceBadge {
+  color: var(--foreground) !important;
+  border-color: var(--glass-stroke) !important;
+  background: color-mix(in srgb, var(--accent-soft) 78%, var(--surface)) !important;
+}
+
+.priceFeatures li > span,
+.faqItem summary svg,
+.faqItem[open] summary svg {
+  color: var(--accent) !important;
+}
+
+.miniTrack,
+.progressTrack {
+  background: color-mix(in srgb, var(--muted) 24%, var(--surface-muted)) !important;
+}
+
+.miniTrack span,
+.progressTrack span {
+  background: linear-gradient(90deg, var(--accent-blue), var(--accent)) !important;
+}
+
+.footer {
+  border-top-color: var(--line) !important;
+}
+
+@media (max-width: 700px) {
+  .header { border-radius: 16px !important; }
+  .featureCard, .workflowCard, .priceCard, .faqItem { border-radius: 17px !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .featureCard, .workflowCard, .priceCard, .faqItem { transform: none !important; }
+}
+

@@ -11,7 +11,6 @@ import {
   Clock3,
   Dumbbell,
   GraduationCap,
-  Target,
   TrendingUp,
   FolderKanban,
   Sparkles,
@@ -89,13 +88,6 @@ type GradeBand = {
   maxMark: number;
   gradePoint: number;
   grade: string;
-};
-
-type GoalStats = {
-  total: number;
-  completed: number;
-  milestoneTotal: number;
-  milestoneCompleted: number;
 };
 
 type AnalyticsEvent = {
@@ -465,62 +457,6 @@ function getGradeBand(
   );
 }
 
-function getGoalStats(value: unknown): GoalStats {
-  const container = record(value);
-
-  const goals = Array.isArray(value)
-    ? value
-    : Array.isArray(container?.goals)
-      ? container.goals
-      : [];
-
-  let milestoneTotal = 0;
-  let milestoneCompleted = 0;
-  let completedGoals = 0;
-  let validGoals = 0;
-
-  goals.forEach((rawGoal) => {
-    const goal = record(rawGoal);
-    if (!goal) return;
-
-    validGoals += 1;
-
-    if (
-      goal.completed === true ||
-      goal.status === "Completed" ||
-      goal.status === "completed"
-    ) {
-      completedGoals += 1;
-    }
-
-    const milestones = Array.isArray(goal.milestones)
-      ? goal.milestones
-      : [];
-
-    milestones.forEach((rawMilestone) => {
-      const milestone = record(rawMilestone);
-      if (!milestone) return;
-
-      milestoneTotal += 1;
-
-      if (
-        milestone.completed === true ||
-        milestone.done === true ||
-        milestone.isCompleted === true
-      ) {
-        milestoneCompleted += 1;
-      }
-    });
-  });
-
-  return {
-    total: validGoals,
-    completed: completedGoals,
-    milestoneTotal,
-    milestoneCompleted,
-  };
-}
-
 function getTrackerCount(value: unknown): number {
   if (Array.isArray(value)) return value.length;
 
@@ -569,12 +505,6 @@ export default function AnalyticsWorkspace() {
   const [gradingScale, setGradingScale] = useState<GradeBand[]>(DEFAULT_SCALE);
   const [previousCgpa, setPreviousCgpa] = useState<number | null>(null);
   const [previousCredits, setPreviousCredits] = useState<number | null>(null);
-  const [goalStats, setGoalStats] = useState<GoalStats>({
-    total: 0,
-    completed: 0,
-    milestoneTotal: 0,
-    milestoneCompleted: 0,
-  });
   const [trackerCount, setTrackerCount] = useState(0);
 
   useEffect(() => {
@@ -609,8 +539,6 @@ export default function AnalyticsWorkspace() {
           { data: assessmentRows, error: assessmentError },
           { data: gradingRows, error: gradingError },
           { data: academicSettings, error: settingsError },
-          { data: goalRows, error: goalError },
-          { data: goalMilestoneRows, error: goalMilestoneError },
           { data: trackerRows, error: trackerError },
         ] = await Promise.all([
           supabase
@@ -681,16 +609,6 @@ export default function AnalyticsWorkspace() {
             .maybeSingle(),
 
           supabase
-            .from("goals")
-            .select("id")
-            .eq("user_id", user.id),
-
-          supabase
-            .from("goal_milestones")
-            .select("id, goal_id, completed")
-            .eq("user_id", user.id),
-
-          supabase
             .from("trackers")
             .select("id")
             .eq("user_id", user.id),
@@ -708,8 +626,6 @@ export default function AnalyticsWorkspace() {
           assessmentError ??
           gradingError ??
           settingsError ??
-          goalError ??
-          goalMilestoneError ??
           trackerError;
 
         if (queryError) throw queryError;
@@ -806,22 +722,6 @@ export default function AnalyticsWorkspace() {
               }))
             : DEFAULT_SCALE;
 
-        const goalMilestones = goalMilestoneRows ?? [];
-        const goals = (goalRows ?? []).map((goal) => {
-          const milestones = goalMilestones.filter(
-            (item) => item.goal_id === goal.id,
-          );
-
-          return {
-            completed:
-              milestones.length > 0 &&
-              milestones.every((item) => item.completed),
-            milestones,
-          };
-        });
-
-        const computedGoalStats = getGoalStats(goals);
-
         const cgpa =
           academicSettings?.previous_cgpa == null
             ? null
@@ -854,7 +754,6 @@ export default function AnalyticsWorkspace() {
             : null,
         );
 
-        setGoalStats(computedGoalStats);
         setTrackerCount((trackerRows ?? []).length);
         setLoadError(null);
       } catch (error) {
@@ -1538,11 +1437,11 @@ const events = useMemo<AnalyticsEvent[]>(() => {
         <section className="panel analytics-panel">
           <div className="analytics-panel-heading">
             <div>
-              <h2>Growth & goals</h2>
-              <p>Your long-term progress snapshot.</p>
+              <h2>Personal growth</h2>
+              <p>Your learning and practice snapshot.</p>
             </div>
             <span className="analytics-feature-icon">
-              <Target size={18} />
+              <BookOpen size={18} />
             </span>
           </div>
 
@@ -1569,22 +1468,6 @@ const events = useMemo<AnalyticsEvent[]>(() => {
             </div>
             <div className="analytics-growth-caption">
               {completedLearningMilestones} of {totalMilestones} learning
-              milestones completed
-            </div>
-          </div>
-
-          <div className="analytics-growth-item">
-            <div className="analytics-growth-item-top">
-              <span className="analytics-growth-icon">
-                <Target size={16} />
-              </span>
-              <div>
-                <strong>Goals</strong>
-                <span>{goalStats.total} saved</span>
-              </div>
-            </div>
-            <div className="analytics-growth-caption">
-              {goalStats.milestoneCompleted} of {goalStats.milestoneTotal} goal
               milestones completed
             </div>
           </div>

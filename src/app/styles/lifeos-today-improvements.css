@@ -1,0 +1,654 @@
+/* LifeOS visual system, floating navigation and academic interface refinements. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #050914;
+  --surface: rgba(9, 18, 35, .78);
+  --surface-muted: rgba(16, 29, 51, .82);
+  --foreground: #edf4ff;
+  --muted: #9bacc5;
+  --border: rgba(126, 171, 233, .18);
+  --primary: #82adff;
+  --primary-hover: #a5c5ff;
+  --accent: #68caff;
+  --accent-soft: rgba(76, 169, 240, .15);
+  --sidebar: rgba(7, 14, 28, .82);
+  --panel: rgba(9, 18, 35, .76);
+  --line: rgba(126, 171, 233, .17);
+  --success: #73dfc0;
+  --danger: #ff8296;
+  --shadow: 0 22px 62px rgba(0, 0, 0, .32);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: Inter, "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(49, 116, 207, .15), transparent 34%),
+    radial-gradient(ellipse at 91% 14%, rgba(34, 166, 216, .09), transparent 30%),
+    linear-gradient(180deg, #050914 0%, #070d19 56%, #050914 100%);
+  background-attachment: fixed;
+  text-rendering: optimizeLegibility;
+}
+
+body::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgba(132, 173, 229, .022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(132, 173, 229, .022) 1px, transparent 1px);
+  background-size: 72px 72px;
+  content: "";
+  pointer-events: none;
+}
+
+.lifeos {
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(49, 116, 207, .12), transparent 36%),
+    radial-gradient(ellipse at 92% 13%, rgba(34, 166, 216, .07), transparent 33%),
+    transparent;
+}
+
+/* Floating desktop navigation; the mobile breakpoint keeps it docked at the bottom. */
+.lifeos > .sidebar {
+  inset: 14px auto 14px 14px;
+  width: 258px;
+  height: calc(100vh - 28px);
+  padding: 22px 15px 15px;
+  border: 1px solid rgba(128, 177, 237, .18) !important;
+  border-radius: 24px;
+  background: rgba(7, 14, 28, .78) !important;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .34), inset 0 1px 0 rgba(255, 255, 255, .06);
+  backdrop-filter: blur(30px) saturate(160%);
+  -webkit-backdrop-filter: blur(30px) saturate(160%);
+  transition: width .24s ease, transform .24s ease, border-radius .24s ease;
+}
+
+.lifeos > .main-panel { margin-left: 286px; transition: margin-left .24s ease; }
+
+.lifeos .brand { padding-bottom: 18px; }
+.lifeos .workspace-switcher {
+  border-color: rgba(128, 177, 237, .16);
+  background: rgba(16, 29, 51, .62);
+  border-radius: 15px;
+}
+.lifeos .nav-item {
+  min-height: 43px;
+  border-radius: 13px;
+  transition: color .18s ease, background .18s ease, border-color .18s ease, transform .18s ease;
+}
+.lifeos .nav-item:hover { transform: translateX(2px); }
+.lifeos .nav-item.active {
+  border-color: rgba(104, 202, 255, .23);
+  background: linear-gradient(110deg, rgba(61, 138, 219, .18), rgba(51, 174, 222, .10));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 7px 24px rgba(44, 125, 206, .08);
+}
+
+.sidebar-controls {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin: 12px 2px 0;
+}
+
+.sidebar-controls button,
+.nav-reopen-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid rgba(127, 174, 233, .2);
+  border-radius: 11px;
+  color: #b7c9e3;
+  background: rgba(19, 36, 61, .64);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  font-size: 10px;
+  font-weight: 650;
+  transition: transform .18s ease, color .18s ease, border-color .18s ease, background .18s ease;
+}
+
+.sidebar-controls button:hover,
+.nav-reopen-button:hover {
+  transform: translateY(-2px);
+  border-color: rgba(104, 202, 255, .48);
+  color: #edf7ff;
+  background: rgba(30, 63, 101, .76);
+}
+
+.nav-reopen-button {
+  position: fixed;
+  top: 50%;
+  left: 16px;
+  z-index: 80;
+  min-height: 42px;
+  padding: 0 14px;
+  transform: translateY(-50%);
+  box-shadow: 0 16px 42px rgba(0, 0, 0, .34);
+}
+.nav-reopen-button:hover { transform: translateY(calc(-50% - 2px)); }
+
+.lifeos.nav-mode-compact > .sidebar { width: 86px; align-items: center; padding-right: 10px; padding-left: 10px; }
+.lifeos.nav-mode-compact > .main-panel { margin-left: 114px; }
+.lifeos.nav-mode-compact .brand { justify-content: center; padding-right: 0; padding-left: 0; }
+.lifeos.nav-mode-compact .brand-copy,
+.lifeos.nav-mode-compact .workspace-copy,
+.lifeos.nav-mode-compact .workspace-chevron,
+.lifeos.nav-mode-compact .sidebar-label,
+.lifeos.nav-mode-compact .nav-item > span:not(.nav-icon),
+.lifeos.nav-mode-compact .upgrade-card,
+.lifeos.nav-mode-compact .profile-copy,
+.lifeos.nav-mode-compact .profile-menu,
+.lifeos.nav-mode-compact .sidebar-controls button span { display: none; }
+.lifeos.nav-mode-compact .workspace-switcher { justify-content: center; padding: 7px 0; border: 0; background: transparent; }
+.lifeos.nav-mode-compact .nav-group { width: 100%; }
+.lifeos.nav-mode-compact .nav-item { justify-content: center; padding: 0; }
+.lifeos.nav-mode-compact .sidebar-controls { flex-direction: column; align-items: center; margin-top: 10px; }
+.lifeos.nav-mode-compact .sidebar-controls button { width: 36px; padding: 0; }
+.lifeos.nav-mode-hidden > .sidebar { transform: translateX(calc(-100% - 24px)); pointer-events: none; }
+.lifeos.nav-mode-hidden > .main-panel { margin-left: 0; }
+
+.lifeos .topbar {
+  border-bottom-color: rgba(128, 177, 237, .13) !important;
+  background: rgba(5, 9, 20, .70) !important;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, .12);
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+}
+
+.lifeos .panel,
+.lifeos .stat-card,
+.lifeos .welcome-section,
+.lifeos .academics-summary-card,
+.lifeos .academics-grade-overview,
+.lifeos .academics-course-card,
+.lifeos .academics-performance-card,
+.lifeos .analytics-panel,
+.lifeos .fitness-summary-card,
+.lifeos .personal-growth-card,
+.lifeos .tracker-card,
+.lifeos .settings-card,
+.lifeos .planner-panel {
+  border: 1px solid rgba(130, 176, 234, .17) !important;
+  background: linear-gradient(145deg, rgba(13, 25, 46, .86), rgba(7, 14, 28, .82)) !important;
+  box-shadow: 0 22px 58px rgba(0, 0, 0, .24), inset 0 1px 0 rgba(255, 255, 255, .055);
+  backdrop-filter: blur(24px) saturate(155%);
+  -webkit-backdrop-filter: blur(24px) saturate(155%);
+}
+
+.lifeos .panel,
+.lifeos .stat-card,
+.lifeos .academics-summary-card,
+.lifeos .academics-grade-overview,
+.lifeos .academics-course-card,
+.lifeos .academics-performance-card { border-radius: 21px; }
+
+.lifeos .panel:hover,
+.lifeos .stat-card:hover,
+.lifeos .academics-course-card:hover,
+.lifeos .academics-performance-card:hover {
+  border-color: rgba(104, 202, 255, .30) !important;
+  box-shadow: 0 26px 66px rgba(0, 0, 0, .30), 0 0 28px rgba(67, 157, 232, .06), inset 0 1px 0 rgba(255, 255, 255, .07);
+}
+
+.lifeos h1,
+.lifeos h2,
+.lifeos h3 { color: #edf4ff; letter-spacing: -.025em; }
+.lifeos p,
+.lifeos label,
+.lifeos .breadcrumb { text-rendering: optimizeLegibility; }
+.lifeos .panel-kicker,
+.lifeos .academics-summary-label,
+.lifeos .academics-grade-overview-kicker { letter-spacing: .13em; }
+
+.lifeos .text-button,
+.lifeos .academics-outline-button,
+.lifeos .academics-icon-button,
+.lifeos .icon-button,
+.lifeos .notification-button {
+  border: 1px solid rgba(128, 177, 237, .2);
+  border-radius: 12px;
+  background: rgba(16, 31, 54, .72);
+  color: #bcd0eb;
+  transition: transform .18s ease, color .18s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease;
+}
+.lifeos .text-button:hover:not(:disabled),
+.lifeos .academics-outline-button:hover:not(:disabled),
+.lifeos .academics-icon-button:hover:not(:disabled),
+.lifeos .icon-button:hover:not(:disabled),
+.lifeos .notification-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: rgba(104, 202, 255, .44);
+  color: #edf7ff;
+  background: rgba(30, 59, 94, .78);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .18);
+}
+.lifeos .primary-button,
+.lifeos .planner-submit {
+  border: 1px solid rgba(150, 211, 255, .4) !important;
+  border-radius: 12px;
+  color: #04101e !important;
+  background: linear-gradient(112deg, #7bcaff, #68aaff 58%, #63d6ee) !important;
+  box-shadow: 0 12px 30px rgba(53, 146, 228, .22), inset 0 1px 0 rgba(255, 255, 255, .48);
+  transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+}
+.lifeos .primary-button:hover:not(:disabled),
+.lifeos .planner-submit:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+  box-shadow: 0 17px 38px rgba(53, 146, 228, .3), inset 0 1px 0 rgba(255, 255, 255, .5);
+}
+.lifeos input,
+.lifeos select,
+.lifeos textarea {
+  border-color: rgba(128, 177, 237, .2) !important;
+  border-radius: 11px;
+  background: rgba(7, 15, 30, .74) !important;
+  color: #edf4ff !important;
+}
+.lifeos input::placeholder,
+.lifeos textarea::placeholder { color: #8194ae; }
+.lifeos input:focus,
+.lifeos select:focus,
+.lifeos textarea:focus {
+  border-color: rgba(104, 202, 255, .64) !important;
+  box-shadow: 0 0 0 3px rgba(104, 202, 255, .12) !important;
+}
+
+/* Academic GPA cards and course grade breakdown. */
+.academics-performance-grid {
+  display: grid;
+  grid-template-columns: minmax(180px, .72fr) minmax(180px, .72fr) minmax(280px, 1.56fr);
+  gap: 12px;
+  margin-top: 16px;
+}
+.academics-performance-card {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  background: rgba(8, 17, 33, .68);
+}
+.academics-performance-kicker {
+  display: block;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+.academics-current-gpa-card > strong,
+.academics-previous-gpa-card > strong {
+  display: block;
+  margin: 7px 0 4px;
+  color: #e9f5ff;
+  font-size: clamp(30px, 3vw, 42px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -.045em;
+  text-shadow: 0 0 30px rgba(104, 202, 255, .13);
+}
+.academics-performance-card > small { color: var(--muted); font-size: 10px; line-height: 1.6; }
+.academics-course-grade-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.academics-course-grade-heading > div { display: flex; flex-direction: column; gap: 4px; }
+.academics-course-grade-heading > div > strong { font-size: 14px; }
+.academics-course-grade-heading > span { color: var(--muted); font-size: 10px; }
+.academics-course-grade-list { display: grid; gap: 2px; max-height: 210px; overflow: auto; }
+.academics-course-grade-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid rgba(128, 177, 237, .11); }
+.academics-course-grade-row > div { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
+.academics-course-grade-row > div > strong { color: #dcecff; font-size: 10px; }
+.academics-course-grade-row > div > span { overflow: hidden; color: var(--muted); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.academics-course-grade-row > strong { flex: 0 0 auto; font-size: 10px; }
+.academics-course-grade-row .has-grade { color: #8dddc8; }
+.academics-course-grade-row .awaiting-grade { color: #9baec6; font-weight: 600; }
+.academics-course-grade-empty { margin: 8px 0 0; color: var(--muted); font-size: 11px; line-height: 1.7; }
+.academics-previous-semester-list { display: grid; gap: 10px; }
+.academics-previous-semester-row { display: grid; grid-template-columns: minmax(140px, 1.2fr) minmax(110px, .8fr) minmax(120px, .8fr) 38px; align-items: end; gap: 10px; padding: 12px; border: 1px solid rgba(128, 177, 237, .14); border-radius: 15px; background: rgba(5, 12, 25, .34); }
+.academics-previous-semester-row .academics-field > span { font-size: 10px; }
+.academics-remove-semester { width: 38px; height: 40px; }
+.academics-previous-semester-actions { justify-content: space-between; }
+
+/* Upcoming academic tasks glass modal. */
+.academics-heading-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.academics-upcoming-trigger { position: relative; }
+.academics-upcoming-count { display: inline-grid; min-width: 20px; height: 20px; place-items: center; padding: 0 5px; border: 1px solid rgba(118, 198, 255, .2); border-radius: 999px; color: #a7ddff; background: rgba(75, 151, 218, .14); font-size: 9px; }
+.academics-modal-backdrop { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 22px; background: rgba(2, 6, 16, .72); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); animation: academics-modal-fade .18s ease both; }
+.academics-upcoming-modal { width: min(720px, 100%); max-height: min(78vh, 760px); overflow: hidden; padding: clamp(18px, 3vw, 28px); border: 1px solid rgba(126, 190, 255, .30); border-radius: 25px; background: radial-gradient(ellipse at 90% 0%, rgba(61, 151, 238, .16), transparent 42%), linear-gradient(145deg, rgba(17, 32, 57, .96), rgba(5, 12, 26, .97)); box-shadow: 0 42px 120px rgba(0, 0, 0, .6), 0 0 52px rgba(58, 145, 226, .12), inset 0 1px 0 rgba(255, 255, 255, .13); transform: perspective(1200px) rotateX(1deg); animation: academics-modal-rise .24s cubic-bezier(.2,.8,.2,1) both; }
+.academics-upcoming-modal-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding-bottom: 18px; border-bottom: 1px solid rgba(128, 177, 237, .15); }
+.academics-upcoming-modal-heading h2 { margin: 7px 0 4px; font-size: clamp(20px, 3vw, 27px); letter-spacing: -.035em; }
+.academics-upcoming-modal-heading p { margin: 0; color: var(--muted); font-size: 11px; }
+.academics-upcoming-list { display: grid; gap: 8px; max-height: min(55vh, 520px); overflow: auto; padding: 14px 3px 3px 0; }
+.academics-upcoming-item { display: flex; align-items: center; gap: 12px; padding: 13px; border: 1px solid rgba(128, 177, 237, .14); border-radius: 16px; background: linear-gradient(110deg, rgba(29, 52, 82, .55), rgba(8, 19, 37, .56)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04); }
+.academics-upcoming-item-icon { display: grid; width: 38px; height: 38px; flex: 0 0 auto; place-items: center; border: 1px solid rgba(111, 190, 250, .2); border-radius: 12px; color: #8bcfff; background: rgba(57, 129, 197, .14); }
+.academics-upcoming-item-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 3px; }
+.academics-upcoming-item-copy > strong { overflow-wrap: anywhere; color: #edf5ff; font-size: 12px; }
+.academics-upcoming-item-copy > span,
+.academics-upcoming-item-copy > small { overflow-wrap: anywhere; color: #9fb2cc; font-size: 10px; }
+.academics-upcoming-countdown { flex: 0 0 auto; padding: 6px 9px; border: 1px solid rgba(112, 190, 255, .22); border-radius: 999px; color: #a6dcff; background: rgba(70, 153, 218, .12); font-size: 9px; font-weight: 800; white-space: nowrap; }
+.academics-upcoming-countdown.is-today { border-color: rgba(245, 191, 108, .3); color: #ffd49a; background: rgba(245, 191, 108, .1); }
+.academics-upcoming-countdown.is-overdue { border-color: rgba(255, 126, 148, .3); color: #ff9bad; background: rgba(255, 126, 148, .1); }
+.academics-upcoming-empty { display: flex; min-height: 190px; flex-direction: column; align-items: center; justify-content: center; gap: 9px; color: #9eb6d1; text-align: center; }
+.academics-upcoming-empty svg { color: #78caff; }
+.academics-upcoming-empty strong { color: #eaf4ff; font-size: 13px; }
+.academics-upcoming-empty span { max-width: 330px; color: var(--muted); font-size: 10px; line-height: 1.7; }
+@keyframes academics-modal-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes academics-modal-rise { from { opacity: 0; transform: perspective(1200px) translateY(12px) rotateX(4deg) scale(.985); } to { opacity: 1; transform: perspective(1200px) translateY(0) rotateX(1deg) scale(1); } }
+
+/* Floating responsive navigation keeps its established left/bottom placement. */
+@media (max-width: 1200px) and (min-width: 901px) {
+  .lifeos > .sidebar { width: 230px; }
+  .lifeos > .main-panel { margin-left: 258px; }
+}
+@media (max-width: 900px) and (min-width: 601px) {
+  .lifeos > .sidebar { inset: 14px auto 14px 14px; width: 76px; height: calc(100vh - 28px); padding: 20px 9px 14px; border-radius: 22px; }
+  .lifeos > .main-panel { margin-left: 104px; }
+  .lifeos .sidebar-controls { flex-direction: column; align-items: center; }
+  .lifeos .sidebar-controls button { width: 36px; padding: 0; }
+  .lifeos .sidebar-controls button span { display: none; }
+  .lifeos.nav-mode-compact > .sidebar { width: 76px; }
+  .lifeos.nav-mode-compact > .main-panel { margin-left: 104px; }
+}
+@media (max-width: 600px) {
+  .lifeos > .sidebar {
+    inset: auto 10px 10px;
+    width: auto;
+    height: 66px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-around;
+    gap: 4px;
+    padding: 5px 7px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    border: 1px solid rgba(128, 177, 237, .2) !important;
+    border-radius: 22px;
+    background: rgba(7, 14, 28, .88) !important;
+    box-shadow: 0 20px 55px rgba(0, 0, 0, .42), inset 0 1px 0 rgba(255, 255, 255, .08);
+  }
+  .lifeos .sidebar-controls { position: fixed; right: 12px; bottom: 84px; z-index: 85; margin: 0; }
+  .lifeos .sidebar-controls button { width: 36px; height: 36px; min-height: 36px; padding: 0; border-radius: 50%; }
+  .lifeos .sidebar-controls button span { display: none; }
+  .lifeos > .main-panel { margin-left: 0; padding-bottom: 92px; }
+  .lifeos .nav-item { width: 40px; min-width: 40px; min-height: 40px; height: 40px; border-radius: 13px; }
+  .lifeos.nav-mode-compact > .sidebar { height: 56px; padding-top: 3px; padding-bottom: 3px; }
+  .lifeos.nav-mode-compact .nav-item { width: 36px; min-width: 36px; height: 36px; min-height: 36px; }
+  .lifeos.nav-mode-hidden > .sidebar { transform: translateY(calc(100% + 18px)); pointer-events: none; }
+  .lifeos.nav-mode-hidden > .main-panel { padding-bottom: 24px; }
+  .nav-reopen-button { top: auto; bottom: 18px; left: 50%; transform: translateX(-50%); min-height: 40px; }
+  .nav-reopen-button:hover { transform: translateX(-50%) translateY(-2px); }
+  .academics-performance-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .academics-course-grade-card { grid-column: 1 / -1; }
+  .academics-previous-semester-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 38px; }
+  .academics-previous-semester-row .academics-field:first-child { grid-column: 1 / -1; }
+  .academics-previous-semester-row .academics-remove-semester { grid-column: 3; grid-row: 2; }
+}
+@media (max-width: 420px) {
+  .academics-page-heading { flex-direction: column; }
+  .academics-heading-actions { width: 100%; justify-content: flex-start; }
+  .academics-heading-actions > button { min-width: 0; font-size: 10px; }
+  .academics-performance-grid { grid-template-columns: 1fr; }
+  .academics-course-grade-card { grid-column: auto; }
+  .academics-upcoming-item { align-items: flex-start; flex-wrap: wrap; }
+  .academics-upcoming-countdown { margin-left: 50px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* LifeOS repair v2: aligned shell header and unobtrusive navigation scrolling. */
+.lifeos > .sidebar {
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  overscroll-behavior: contain;
+}
+.lifeos > .sidebar::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* The page header now shares the same floating inset as the desktop sidebar. */
+.lifeos .topbar {
+  top: 14px;
+  min-height: 64px;
+  margin: 14px 14px 0 0;
+  padding: 0 clamp(18px, 2.2vw, 30px);
+  box-sizing: border-box;
+  border: 1px solid rgba(128, 177, 237, .17) !important;
+  border-radius: 20px;
+  background: rgba(5, 12, 25, .76) !important;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .22), inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+
+.academics-history-empty-note,
+.academics-history-warning {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border: 1px solid rgba(128, 177, 237, .15);
+  border-radius: 13px;
+  color: #a9bdd7;
+  background: rgba(9, 19, 36, .5);
+  font-size: 11px;
+  line-height: 1.65;
+}
+.academics-history-warning {
+  border-color: rgba(244, 190, 112, .25);
+  color: #f1cf9e;
+  background: rgba(87, 59, 24, .16);
+}
+
+@media (max-width: 600px) {
+  .lifeos > .sidebar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .lifeos > .sidebar::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+  .lifeos .topbar {
+    top: 0;
+    min-height: 58px;
+    margin: 0;
+    padding: 0 14px;
+    border: 0 !important;
+    border-bottom: 1px solid rgba(128, 177, 237, .14) !important;
+    border-radius: 0 0 16px 16px;
+  }
+}
+
+
+/* LIFEOS_ACADEMICS_UI_V3_APPLIED
+   Compact GPA layout, viewport-safe academic modal and ambient futuristic lighting. */
+
+/* Keep the GPA summary useful without making numeric cards as tall as the course list. */
+.lifeos .academics-grade-overview {
+  margin-top: 14px !important;
+  padding: 16px !important;
+}
+.lifeos .academics-grade-overview-top { gap: 14px; }
+.lifeos .academics-grade-overview h2 {
+  margin-top: 7px;
+  margin-bottom: 5px;
+  font-size: clamp(17px, 1.65vw, 21px);
+  line-height: 1.3;
+}
+.lifeos .academics-grade-overview p {
+  max-width: 760px;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.lifeos .academics-performance-grid {
+  grid-template-columns: minmax(155px, .62fr) minmax(155px, .62fr) minmax(300px, 1.76fr);
+  align-items: start;
+  gap: 10px;
+  margin-top: 13px;
+}
+.lifeos .academics-performance-card {
+  align-self: start;
+  min-height: 0 !important;
+  padding: 14px 15px;
+}
+.lifeos .academics-current-gpa-card > strong,
+.lifeos .academics-previous-gpa-card > strong {
+  margin: 6px 0 4px;
+  font-size: clamp(28px, 2.15vw, 36px);
+  line-height: 1.08;
+}
+.lifeos .academics-performance-card > small {
+  display: block;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.lifeos .academics-course-grade-heading { margin-bottom: 7px; }
+.lifeos .academics-course-grade-list {
+  max-height: 190px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(111, 170, 224, .35) transparent;
+}
+.lifeos .academics-course-grade-list::-webkit-scrollbar { width: 6px; }
+.lifeos .academics-course-grade-list::-webkit-scrollbar-track { background: transparent; }
+.lifeos .academics-course-grade-list::-webkit-scrollbar-thumb {
+  border-radius: 99px;
+  background: rgba(111, 170, 224, .32);
+}
+
+/* Rendered into document.body so transformed app shells cannot capture fixed positioning. */
+.academics-modal-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 10000 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+.academics-upcoming-modal {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  width: min(680px, 100%);
+  min-width: 0;
+  min-height: 0;
+  max-height: min(78vh, 720px);
+  max-height: min(78dvh, 720px);
+  margin: auto;
+  overflow: hidden;
+  box-sizing: border-box;
+  transform-origin: center;
+}
+.academics-upcoming-modal-heading {
+  flex: 0 0 auto;
+  align-items: flex-start;
+  gap: 14px;
+}
+.academics-upcoming-modal-heading > div { min-width: 0; }
+.academics-upcoming-modal-heading h2 {
+  font-size: clamp(20px, 2.6vw, 26px);
+  line-height: 1.2;
+}
+.academics-upcoming-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none !important;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(111, 170, 224, .4) transparent;
+}
+.academics-upcoming-list::-webkit-scrollbar { width: 6px; }
+.academics-upcoming-list::-webkit-scrollbar-track { background: transparent; }
+.academics-upcoming-list::-webkit-scrollbar-thumb {
+  border-radius: 99px;
+  background: rgba(111, 170, 224, .38);
+}
+.academics-upcoming-modal .academics-icon-button {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  border-radius: 12px;
+  color: #eaf5ff;
+  background: rgba(19, 43, 72, .76);
+}
+.academics-upcoming-modal .academics-icon-button:focus-visible {
+  outline: 2px solid rgba(117, 205, 255, .9);
+  outline-offset: 3px;
+}
+
+/* Lightweight ambient lighting: no video, canvas, WebGL or external dependency. */
+body { isolation: isolate; overflow-x: hidden; }
+body::before { z-index: -2; }
+body::after {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  display: block;
+  content: "";
+  pointer-events: none;
+  background:
+    radial-gradient(460px circle at var(--lifeos-pointer-x, 50vw) var(--lifeos-pointer-y, 42vh), rgba(69, 158, 255, .13) 0%, transparent 72%),
+    radial-gradient(ellipse at 18% 28%, rgba(39, 126, 235, .17) 0%, transparent 34%),
+    radial-gradient(ellipse at 76% 24%, rgba(17, 190, 218, .12) 0%, transparent 31%),
+    radial-gradient(ellipse at 58% 82%, rgba(74, 89, 220, .11) 0%, transparent 36%);
+  filter: blur(38px);
+  opacity: .78;
+  transform: translate3d(0, 0, 0);
+  animation: lifeos-ambient-drift 34s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes lifeos-ambient-drift {
+  0% { transform: translate3d(-1.2%, -.8%, 0) scale(1); }
+  50% { transform: translate3d(1.1%, .9%, 0) scale(1.025); }
+  100% { transform: translate3d(-.4%, 1.3%, 0) scale(1.04); }
+}
+
+@media (max-width: 1050px) {
+  .lifeos .academics-performance-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lifeos .academics-course-grade-card { grid-column: 1 / -1; }
+  .lifeos .academics-course-grade-list { max-height: 220px; }
+}
+@media (max-width: 640px) {
+  .lifeos .academics-grade-overview { padding: 13px !important; }
+  .lifeos .academics-grade-overview-top {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .lifeos .academics-grade-overview-actions { justify-content: flex-start; }
+  .lifeos .academics-performance-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+  }
+  .lifeos .academics-course-grade-card { grid-column: auto; }
+  .academics-modal-backdrop {
+    align-items: center !important;
+    padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  }
+  .academics-upcoming-modal {
+    width: 100%;
+    max-height: calc(100vh - 20px);
+    max-height: calc(100dvh - 20px);
+    padding: 17px;
+    border-radius: 21px;
+  }
+  .academics-upcoming-modal-heading h2 { font-size: 21px; }
+  .academics-upcoming-item { align-items: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body::after { animation: none !important; will-change: auto; }
+}

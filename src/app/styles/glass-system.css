@@ -185,12 +185,12 @@ textarea:focus {
 }
 
 /* CSS-module surfaces used by the public landing page and authentication screens. */
-body [class*="featureCard"],
-body [class*="workflowCard"],
-body [class*="priceCard"],
-body [class*="formCard"],
-body [class*="preview"],
-body [class*="floatingCard"] {
+body [class*="featureCard__"],
+body [class*="workflowCard__"],
+body [class*="priceCard__"],
+body [class*="formCard__"],
+body [class*="preview__"],
+body [class*="floatingCard__"] {
   border-color: rgba(104, 165, 226, .25) !important;
   background: linear-gradient(145deg, rgba(34, 83, 137, .24), rgba(12, 33, 61, .58)) !important;
   box-shadow: 0 18px 44px rgba(7, 30, 62, .16), inset 0 1px 0 rgba(255, 255, 255, .11);
@@ -198,10 +198,10 @@ body [class*="floatingCard"] {
   -webkit-backdrop-filter: blur(22px) saturate(150%);
 }
 
-body [class*="headerCta"],
-body [class*="primaryButton"],
-body [class*="submitButton"],
-body [class*="priceButton"] {
+body [class*="headerCta__"],
+body [class*="primaryButton__"],
+body [class*="submitButton__"],
+body [class*="priceButton__"] {
   border-color: transparent !important;
   background: linear-gradient(110deg, #347bd9, #35a8e8 58%, #59c8e8) !important;
   box-shadow: 0 10px 26px rgba(44, 139, 220, .22);

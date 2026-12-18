@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import { useConfirmDialog } from "@/app/confirm-dialog-provider";
 
 import { createClient } from "@/lib/supabase/client";
@@ -20,7 +21,7 @@ import {
   X,
 } from "lucide-react";
 
-type AssessmentType =| "Assignment"| "Quiz"| "Viva"| "Presentation"| "Lab-Report"|"Attendance"| "Mid-term Exam"| "Final Exam"| "Project"| "Lab Final"| "Other";
+type AssessmentType = "Assignment" | "Quiz" | "Viva" | "Presentation" | "Lab-Report" | "Attendance" | "Mid-term Exam" | "Final Exam" | "Project" | "Lab Final" | "Other";
 type ResultStatus = "Pending" | "Received";
 
 type Assessment = {
@@ -45,7 +46,8 @@ type Course = {
 type CourseDraft = { name: string; code: string; credits: string };
 type AssessmentDraft = { title: string; type: AssessmentType; dueDate: string; totalMarks: string };
 type GradeBand = { id: string; minMark: number; maxMark: number; gradePoint: number; grade: string };
-type PreviousRecord = { cgpa: string; completedCredits: string };
+type PreviousSemesterRecord = { id: string; semester: string; cgpa: string; credits: string };
+type UpcomingAcademicItem = { course: Course; assessment: Assessment; daysRemaining: number };
 type CourseGradeSummary = {
   course: Course;
   obtained: number;
@@ -93,7 +95,48 @@ const initialAssessmentDraft: AssessmentDraft = {
   dueDate: "",
   totalMarks: "10",
 };
-const initialPreviousRecord: PreviousRecord = { cgpa: "", completedCredits: "" };
+const initialPreviousSemester = (index: number): PreviousSemesterRecord => ({
+  id: crypto.randomUUID(),
+  semester: `Semester ${index + 1}`,
+  cgpa: "",
+  credits: "",
+});
+
+function normalizePreviousSemesters(value: unknown): PreviousSemesterRecord[] {
+  if (!Array.isArray(value)) return [];
+
+  return value.flatMap((raw, index) => {
+    if (!raw || typeof raw !== "object") return [];
+    const item = raw as Record<string, unknown>;
+    const cgpa = item.cgpa == null ? "" : String(item.cgpa);
+    const credits = item.credits == null ? "" : String(item.credits);
+    const semester = typeof item.semester === "string" ? item.semester.trim() : `Semester ${index + 1}`;
+    const cgpaValue = Number(cgpa);
+    const creditsValue = Number(credits);
+
+    if (
+      !semester || !cgpa.trim() || !credits.trim() ||
+      !Number.isFinite(cgpaValue) || cgpaValue < 0 || cgpaValue > 5 ||
+      !Number.isFinite(creditsValue) || creditsValue <= 0 || creditsValue > 1000
+    ) return [];
+
+    return [{
+      id: typeof item.id === "string" && item.id ? item.id : `previous-semester-${index + 1}`,
+      semester: semester.slice(0, 50),
+      cgpa,
+      credits,
+    }];
+  });
+}
+
+function getDaysUntil(dateKey: string): number | null {
+  const due = new Date(`${dateKey}T00:00:00`);
+  if (Number.isNaN(due.getTime())) return null;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  due.setHours(0, 0, 0, 0);
+  return Math.round((due.getTime() - today.getTime()) / 86_400_000);
+}
 
 function toFiniteNumber(value: unknown, fallback: number) {
   return typeof value === "number" && Number.isFinite(value) ? value : fallback;
@@ -274,10 +317,33 @@ export default function AcademicsWorkspace() {
   const [gradingLoaded, setGradingLoaded] = useState(false);
   const [showGradingPanel, setShowGradingPanel] = useState(false);
   const [gradingError, setGradingError] = useState("");
-  const [previousRecord, setPreviousRecord] = useState<PreviousRecord>(initialPreviousRecord);
-  const [previousRecordDraft, setPreviousRecordDraft] = useState<PreviousRecord>(initialPreviousRecord);
+  const [previousSemesters, setPreviousSemesters] = useState<PreviousSemesterRecord[]>([]);
+  const [previousSemestersDraft, setPreviousSemestersDraft] = useState<PreviousSemesterRecord[]>([]);
+  const [previousSemesterError, setPreviousSemesterError] = useState("");
   const [previousRecordLoaded, setPreviousRecordLoaded] = useState(false);
+  const [previousHistorySchemaReady, setPreviousHistorySchemaReady] = useState(true);
+  const [previousHistoryWarning, setPreviousHistoryWarning] = useState("");
   const [showCgpaSettings, setShowCgpaSettings] = useState(false);
+  const [showUpcomingModal, setShowUpcomingModal] = useState(false);
+  const upcomingTriggerRef = useRef<HTMLButtonElement | null>(null);
+
+  // Keep the document stationary while the dialog is open and support Escape.
+  useEffect(() => {
+    if (!showUpcomingModal) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    function handleUpcomingKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setShowUpcomingModal(false);
+    }
+
+    window.addEventListener("keydown", handleUpcomingKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleUpcomingKeyDown);
+    };
+  }, [showUpcomingModal]);
 
   useEffect(() => {
     let cancelled = false;
@@ -484,39 +550,76 @@ export default function AcademicsWorkspace() {
           );
         }
 
-        const { data, error } = await supabase
+        const primarySettingsResult = await supabase
           .from("academic_settings")
-          .select("previous_cgpa, completed_credits")
+          .select("previous_cgpa, completed_credits, previous_semesters")
           .eq("user_id", user.id)
           .maybeSingle();
 
-        if (error) throw error;
+        // Older databases may not have the new JSON history column yet. Fall back
+        // to the legacy aggregate fields so a schema rollout never blocks Academics.
+        let settingsData: {
+          previous_cgpa: unknown;
+          completed_credits: unknown;
+          previous_semesters?: unknown;
+        } | null = primarySettingsResult.data as {
+          previous_cgpa: unknown;
+          completed_credits: unknown;
+          previous_semesters?: unknown;
+        } | null;
+        let historyColumnAvailable = !primarySettingsResult.error;
+
+        if (primarySettingsResult.error) {
+          const legacySettingsResult = await supabase
+            .from("academic_settings")
+            .select("previous_cgpa, completed_credits")
+            .eq("user_id", user.id)
+            .maybeSingle();
+
+          if (legacySettingsResult.error) throw primarySettingsResult.error;
+
+          settingsData = legacySettingsResult.data as {
+            previous_cgpa: unknown;
+            completed_credits: unknown;
+          } | null;
+          historyColumnAvailable = false;
+        }
 
         if (!cancelled) {
-          const normalized: PreviousRecord = data
-            ? {
-                cgpa:
-                  data.previous_cgpa === null
-                    ? ""
-                    : String(data.previous_cgpa),
-                completedCredits:
-                  data.completed_credits === null
-                    ? ""
-                    : String(data.completed_credits),
-              }
-            : initialPreviousRecord;
+          setPreviousHistorySchemaReady(historyColumnAvailable);
+          setPreviousHistoryWarning(
+            historyColumnAvailable
+              ? ""
+              : "Previous-semester history storage is not enabled in your database yet. Current-semester GPA still works. Apply the new academic history migration to save semester-by-semester records.",
+          );
 
-          setPreviousRecord(normalized);
-          setPreviousRecordDraft(normalized);
+          const savedSemesters = normalizePreviousSemesters(settingsData?.previous_semesters);
+          // Preserve the old single CGPA + credits record when upgrading legacy users.
+          const legacyRecord =
+            savedSemesters.length === 0 &&
+            settingsData?.previous_cgpa != null &&
+            settingsData?.completed_credits != null &&
+            Number(settingsData.completed_credits) > 0
+              ? [{
+                  id: "legacy-previous-record",
+                  semester: "Previously completed semesters",
+                  cgpa: String(settingsData.previous_cgpa),
+                  credits: String(settingsData.completed_credits),
+                }]
+              : [];
+          const normalized = savedSemesters.length > 0 ? savedSemesters : legacyRecord;
+          setPreviousSemesters(normalized);
+          setPreviousSemestersDraft(normalized.map((item) => ({ ...item })));
         }
       } catch (error) {
-        console.error("Could not load previous CGPA settings:", error);
+        console.warn("Could not load previous CGPA settings; continuing without prior history:", error);
 
         if (!cancelled) {
-          setLoadError(
-            error instanceof Error
-              ? error.message
-              : "Could not load your previous CGPA settings."
+          setPreviousSemesters([]);
+          setPreviousSemestersDraft([]);
+          setPreviousHistorySchemaReady(false);
+          setPreviousHistoryWarning(
+            "Previous-semester history could not be loaded. You can still use current-semester GPA. Check the academic_settings table and its user access policy in Supabase.",
           );
         }
       } finally {
@@ -567,16 +670,43 @@ export default function AcademicsWorkspace() {
     0,
   );
   const semesterGpa = gradedCredits > 0 ? weightedGradePoints / gradedCredits : null;
-  const priorCgpaValue = previousRecord.cgpa.trim() === "" ? null : Number(previousRecord.cgpa);
-  const priorCreditsValue = previousRecord.completedCredits.trim() === "" ? null : Number(previousRecord.completedCredits);
-  const canProjectCgpa =
-    priorCgpaValue !== null && Number.isFinite(priorCgpaValue) && priorCgpaValue >= 0 && priorCgpaValue <= 5 &&
-    priorCreditsValue !== null && Number.isFinite(priorCreditsValue) && priorCreditsValue >= 0 &&
-    semesterGpa !== null && (priorCreditsValue + gradedCredits) > 0;
-  const projectedCgpa = canProjectCgpa
-    ? (((priorCgpaValue as number) * (priorCreditsValue as number)) + weightedGradePoints) /
-      ((priorCreditsValue as number) + gradedCredits)
+  const previousSemesterTotals = previousSemesters.reduce(
+    (totals, semester) => {
+      const cgpa = Number(semester.cgpa);
+      const credits = Number(semester.credits);
+      if (
+        semester.cgpa.trim() !== "" && semester.credits.trim() !== "" &&
+        Number.isFinite(cgpa) && cgpa >= 0 && cgpa <= 5 &&
+        Number.isFinite(credits) && credits > 0
+      ) {
+        totals.credits += credits;
+        totals.qualityPoints += cgpa * credits;
+      }
+      return totals;
+    },
+    { credits: 0, qualityPoints: 0 },
+  );
+  const priorCreditsValue = previousSemesterTotals.credits;
+  const previousCgpaValue = priorCreditsValue > 0
+    ? previousSemesterTotals.qualityPoints / priorCreditsValue
     : null;
+  const projectedCgpa = semesterGpa !== null && (priorCreditsValue + gradedCredits) > 0
+    ? (previousSemesterTotals.qualityPoints + weightedGradePoints) /
+      (priorCreditsValue + gradedCredits)
+    : null;
+
+  const upcomingAcademicItems = useMemo<UpcomingAcademicItem[]>(() =>
+    courses
+      .flatMap((course) => course.assessments
+        .filter((assessment) => assessment.dueDate && !assessment.completed)
+        .map((assessment) => ({
+          course,
+          assessment,
+          daysRemaining: getDaysUntil(assessment.dueDate) ?? 0,
+        })))
+      .sort((a, b) => a.daysRemaining - b.daysRemaining),
+    [courses],
+  );
 
 async function createCourse(event: FormEvent<HTMLFormElement>) {
   event.preventDefault();
@@ -1655,62 +1785,113 @@ async function deleteCourse(courseId: string) {
 
 
 
-  async function savePreviousRecord(
-    event: FormEvent<HTMLFormElement>,
+  function updatePreviousSemester(
+    id: string,
+    field: keyof PreviousSemesterRecord,
+    value: string,
   ) {
+    setPreviousSemestersDraft((current) => current.map((semester) =>
+      semester.id === id ? { ...semester, [field]: value } : semester,
+    ));
+  }
+
+  function addPreviousSemester() {
+    setPreviousSemestersDraft((current) => [...current, initialPreviousSemester(current.length)]);
+    setPreviousSemesterError("");
+  }
+
+  async function savePreviousRecord(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setPreviousSemesterError("");
 
-    const cgpaText = previousRecordDraft.cgpa.trim();
-    const creditsText = previousRecordDraft.completedCredits.trim();
+    const hasPartialRows = previousSemestersDraft.some((semester) =>
+      semester.semester.trim() || semester.cgpa.trim() || semester.credits.trim(),
+    );
+    const invalidRow = previousSemestersDraft.find((semester) => {
+      const cgpa = Number(semester.cgpa);
+      const credits = Number(semester.credits);
+      return (
+        !semester.semester.trim() || !semester.cgpa.trim() || !semester.credits.trim() ||
+        !Number.isFinite(cgpa) || cgpa < 0 || cgpa > 5 ||
+        !Number.isFinite(credits) || credits <= 0 || credits > 1000
+      );
+    });
 
-    const cgpa = Number(cgpaText);
-    const credits = Number(creditsText);
+    if (hasPartialRows && invalidRow) {
+      setPreviousSemesterError("Complete every semester row. GPA must be 0–5 and credits must be greater than 0.");
+      return;
+    }
 
-    if (
-      cgpaText === "" ||
-      creditsText === "" ||
-      !Number.isFinite(cgpa) ||
-      !Number.isFinite(credits) ||
-      cgpa < 0 ||
-      cgpa > 5 ||
-      credits < 0 ||
-      credits > 1000
-    ) {
+    // No prior semesters is valid. Do not require an academic_settings row for
+    // students who are starting their first semester or choose not to enter history.
+    if (!hasPartialRows && previousSemesters.length === 0) {
+      setPreviousSemesterError("");
+      setShowCgpaSettings(false);
+      return;
+    }
+
+    if (!previousHistorySchemaReady) {
+      setPreviousSemesterError(
+        "Your database is missing the previous_semesters column. Apply supabase/migrations/20261218210000_add_academic_previous_semesters.sql, then refresh before saving semester history.",
+      );
       return;
     }
 
     if (!userId) {
-      alert("Your session was not found. Please sign in again.");
+      setPreviousSemesterError("Your session was not found. Please sign in again.");
       return;
     }
 
-    const normalized: PreviousRecord = {
-      cgpa: String(cgpa),
-      completedCredits: String(credits),
-    };
+    const normalized = hasPartialRows
+      ? previousSemestersDraft.map((semester) => ({
+          id: semester.id,
+          semester: semester.semester.trim().slice(0, 50),
+          cgpa: String(Number(semester.cgpa)),
+          credits: String(Number(semester.credits)),
+        }))
+      : [];
+    const totals = normalized.reduce(
+      (result, semester) => {
+        const credits = Number(semester.credits);
+        result.credits += credits;
+        result.qualityPoints += Number(semester.cgpa) * credits;
+        return result;
+      },
+      { credits: 0, qualityPoints: 0 },
+    );
 
     try {
       const supabase = createClient();
 
+      const persistedSemesters = normalized.map((semester) => ({
+        ...semester,
+        cgpa: Number(semester.cgpa),
+        credits: Number(semester.credits),
+      }));
+      // Keep the shared academic_settings row intact: it may contain other settings.
+      // An empty array clears only the previous-semester history.
       const { error } = await supabase
         .from("academic_settings")
         .upsert(
           {
             user_id: userId,
-            previous_cgpa: cgpa,
-            completed_credits: credits,
+            previous_cgpa: totals.credits > 0 ? totals.qualityPoints / totals.credits : 0,
+            completed_credits: totals.credits,
+            previous_semesters: persistedSemesters,
           },
           { onConflict: "user_id" },
         );
-
       if (error) throw error;
 
-      setPreviousRecord(normalized);
-      setPreviousRecordDraft(normalized);
+      setPreviousSemesters(normalized);
+      setPreviousSemestersDraft(normalized.map((semester) => ({ ...semester })));
+      setPreviousSemesterError("");
       setShowCgpaSettings(false);
     } catch (error) {
-      console.error("Could not save previous CGPA settings:", error);
-      alert("Could not save your CGPA settings. Please try again.");
+      console.error("Could not save previous semester history:", error);
+      setPreviousSemesterError(
+        error instanceof Error ? error.message : "Could not save your CGPA settings. Please try again.",
+      );
     }
   }
 
@@ -1742,6 +1923,15 @@ async function deleteCourse(courseId: string) {
           <p>Organize your courses, track assessment marks, and estimate your GPA.</p>
         </div>
         <div className="academics-heading-actions">
+          <button
+            ref={upcomingTriggerRef}
+            className="text-button academics-secondary-button academics-upcoming-trigger"
+            type="button"
+            onClick={() => setShowUpcomingModal(true)}
+          >
+            <CalendarDays size={15} /> Upcoming tasks
+            <span className="academics-upcoming-count">{upcomingAcademicItems.length}</span>
+          </button>
           <button className="text-button academics-secondary-button" type="button" onClick={() => {
             setShowGradingPanel((current) => !current);
             setGradingDraft(gradingScale.map((band) => ({ ...band })));
@@ -1754,6 +1944,53 @@ async function deleteCourse(courseId: string) {
           </button>
         </div>
       </div>
+
+      {showUpcomingModal && typeof document !== "undefined" && createPortal(
+        <div className="academics-modal-backdrop" onClick={() => setShowUpcomingModal(false)}>
+          <section
+            className="academics-upcoming-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="academics-upcoming-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="academics-upcoming-modal-heading">
+              <div>
+                <span className="academics-grade-overview-kicker"><CalendarDays size={14} /> ACADEMIC TIMELINE</span>
+                <h2 id="academics-upcoming-title">Upcoming tasks & exams</h2>
+                <p>Assessments with a due date, ordered by what is coming next.</p>
+              </div>
+              <button className="academics-icon-button" type="button" aria-label="Close upcoming tasks" onClick={() => setShowUpcomingModal(false)}><X size={17} /></button>
+            </div>
+            <div className="academics-upcoming-list">
+              {upcomingAcademicItems.length === 0 ? (
+                <div className="academics-upcoming-empty">
+                  <CalendarDays size={24} />
+                  <strong>You are all clear for now.</strong>
+                  <span>Add due dates to your course assessments and they will appear here.</span>
+                </div>
+              ) : upcomingAcademicItems.map(({ course, assessment, daysRemaining }) => (
+                <article className="academics-upcoming-item" key={assessment.id}>
+                  <span className="academics-upcoming-item-icon"><BookOpen size={17} /></span>
+                  <div className="academics-upcoming-item-copy">
+                    <strong>{assessment.title}</strong>
+                    <span>{course.code} · {course.name} · {assessment.type}</span>
+                    <small>{formatDueDate(assessment.dueDate)}</small>
+                  </div>
+                  <span className={`academics-upcoming-countdown ${daysRemaining < 0 ? "is-overdue" : daysRemaining === 0 ? "is-today" : ""}`}>
+                    {daysRemaining < 0
+                      ? `${Math.abs(daysRemaining)}d overdue`
+                      : daysRemaining === 0
+                        ? "Due today"
+                        : `${daysRemaining}d left`}
+                  </span>
+                </article>
+              ))}
+            </div>
+          </section>
+        </div>,
+        document.body
+      )}
 
       <div className="academics-summary">
         <article className="academics-summary-card">
@@ -1783,35 +2020,79 @@ async function deleteCourse(courseId: string) {
           </div>
           <div className="academics-grade-overview-actions">
             <button className="academics-outline-button" type="button" onClick={() => {
-              setPreviousRecordDraft(previousRecord);
+              setPreviousSemestersDraft(previousSemesters.map((semester) => ({ ...semester })));
+              setPreviousSemesterError("");
               setShowCgpaSettings((current) => !current);
             }}>
               <Settings2 size={14} /> {showCgpaSettings ? "Close CGPA settings" : "CGPA settings"}
             </button>
-            {projectedCgpa !== null && (
-              <div className="academics-projected-cgpa">
-                <span>PROJECTED CGPA</span><strong>{projectedCgpa.toFixed(2)}</strong>
-              </div>
-            )}
           </div>
         </div>
-        <div className="academics-grade-overview-stats">
-          <div><span>Results received</span><strong>{resultsReceivedCount}</strong></div>
-          <div><span>Results pending</span><strong>{resultsPendingCount}</strong></div>
-          <div><span>Credits with a grade</span><strong>{gradedCredits.toLocaleString(undefined, { maximumFractionDigits: 2 })}</strong></div>
+        <div className="academics-performance-grid" aria-label="GPA summary">
+          <article className="academics-performance-card academics-current-gpa-card">
+            <span className="academics-performance-kicker">CURRENT SEMESTER GPA</span>
+            <strong>{semesterGpa === null ? "—" : semesterGpa.toFixed(2)}</strong>
+            <small>{gradedCredits.toLocaleString(undefined, { maximumFractionDigits: 2 })} graded credits · returned results only</small>
+          </article>
+          <article className="academics-performance-card academics-previous-gpa-card">
+            <span className="academics-performance-kicker">PREVIOUS CUMULATIVE GPA</span>
+            <strong>{previousCgpaValue === null ? "—" : previousCgpaValue.toFixed(2)}</strong>
+            <small>{previousSemesters.length > 0
+              ? `${previousSemesters.length} saved record${previousSemesters.length === 1 ? "" : "s"} · ${priorCreditsValue.toLocaleString(undefined, { maximumFractionDigits: 2 })} credits`
+              : "Optional · no previous semester history added"}</small>
+          </article>
+          <article className="academics-performance-card academics-projected-gpa-card">
+            <span className="academics-performance-kicker">PROJECTED CGPA</span>
+            <strong>{projectedCgpa === null ? "—" : projectedCgpa.toFixed(2)}</strong>
+            <small>{projectedCgpa === null
+              ? "Appears after graded results are entered"
+              : previousSemesters.length > 0
+                ? "Previous + current graded credits"
+                : "Initial cumulative estimate"}</small>
+          </article>
         </div>
         {showCgpaSettings && (
           <form className="academics-cgpa-settings" onSubmit={savePreviousRecord}>
             <div className="academics-grade-panel-heading">
-              <div><h3>Previous academic record</h3><p>Enter your existing CGPA and credits already completed to estimate a cumulative CGPA.</p></div>
+              <div>
+                <h3>Previous semester CGPA settings</h3>
+                <p>Optional: add completed semesters and their credits. LifeOS calculates your prior cumulative GPA using credit weighting. Leave this empty if you are starting at a new university or have no previous results to enter.</p>
+              </div>
               <button className="academics-icon-button" type="button" aria-label="Close CGPA settings" onClick={() => setShowCgpaSettings(false)}><X size={16} /></button>
             </div>
-            <div className="academics-cgpa-settings-grid">
-              <label className="academics-field"><span>Previous CGPA (your university scale)</span><input type="number" min="0" max="5" step="0.01" value={previousRecordDraft.cgpa} onChange={(event) => setPreviousRecordDraft((current) => ({ ...current, cgpa: event.target.value }))} placeholder="e.g. 3.34" required /></label>
-              <label className="academics-field"><span>Credits already completed</span><input type="number" min="0" max="1000" step="0.5" value={previousRecordDraft.completedCredits} onChange={(event) => setPreviousRecordDraft((current) => ({ ...current, completedCredits: event.target.value }))} placeholder="e.g. 70" required /></label>
+            {previousSemestersDraft.length === 0 && (
+              <p className="academics-history-empty-note">
+                No previous semester records added. This is completely fine; your current semester GPA will be calculated independently.
+              </p>
+            )}
+            {previousHistoryWarning && (
+              <p className="academics-history-warning" role="status">{previousHistoryWarning}</p>
+            )}
+            <div className="academics-previous-semester-list">
+              {previousSemestersDraft.map((semester) => (
+                <div className="academics-previous-semester-row" key={semester.id}>
+                  <label className="academics-field">
+                    <span>Semester</span>
+                    <input value={semester.semester} maxLength={50} onChange={(event) => updatePreviousSemester(semester.id, "semester", event.target.value)} placeholder="e.g. Semester 1" required />
+                  </label>
+                  <label className="academics-field">
+                    <span>Semester GPA</span>
+                    <input type="number" min="0" max="5" step="0.01" value={semester.cgpa} onChange={(event) => updatePreviousSemester(semester.id, "cgpa", event.target.value)} placeholder="e.g. 3.45" required />
+                  </label>
+                  <label className="academics-field">
+                    <span>Semester credits</span>
+                    <input type="number" min="0.5" max="1000" step="0.5" value={semester.credits} onChange={(event) => updatePreviousSemester(semester.id, "credits", event.target.value)} placeholder="e.g. 15" required />
+                  </label>
+                  <button className="academics-icon-button academics-remove-semester" type="button" aria-label={`Remove ${semester.semester}`} onClick={() => setPreviousSemestersDraft((current) => current.filter((item) => item.id !== semester.id))}><Trash2 size={15} /></button>
+                </div>
+              ))}
             </div>
-            <p className="academics-inline-note">Projection uses only courses that currently have a valid grade from returned assessment marks. It is an estimate, not an official transcript result.</p>
-            <div className="academics-form-actions"><button className="primary-button" type="submit"><Save size={14} /> Save CGPA settings</button></div>
+            {previousSemesterError && <p className="academics-grading-error" role="alert">{previousSemesterError}</p>}
+            <p className="academics-inline-note">Legacy records are preserved as one combined entry. Replace that entry with individual semesters when you have the breakdown. The current semester is calculated separately from course grades above.</p>
+            <div className="academics-form-actions academics-previous-semester-actions">
+              <button className="text-button academics-cancel" type="button" onClick={addPreviousSemester}><Plus size={14} /> Add previous semester</button>
+              <button className="primary-button" type="submit"><Save size={14} /> Save semester history</button>
+            </div>
           </form>
         )}
       </section>
