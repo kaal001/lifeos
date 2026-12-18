@@ -1,0 +1,107 @@
+/* LIFEOS ACADEMICS GPA HORIZONTAL V6
+   Compact three-metric summary. Course-wise grades remain in their individual
+   course cards below; this overview intentionally contains GPA metrics only.
+*/
+.lifeos .academics-grade-overview {
+  padding: 13px !important;
+}
+
+.lifeos .academics-grade-overview-top {
+  align-items: center !important;
+  gap: 12px !important;
+}
+
+.lifeos .academics-grade-overview-actions {
+  flex: 0 0 auto !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+}
+
+.lifeos .academics-performance-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  grid-auto-rows: minmax(98px, auto) !important;
+  align-items: stretch !important;
+  gap: 10px !important;
+  margin-top: 11px !important;
+}
+
+.lifeos .academics-performance-grid > .academics-performance-card {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  align-self: stretch !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 98px !important;
+  height: auto !important;
+  max-height: none !important;
+  padding: 12px 14px !important;
+  overflow: hidden !important;
+  border-radius: 16px !important;
+  box-sizing: border-box !important;
+}
+
+.lifeos .academics-performance-grid .academics-performance-kicker {
+  display: block !important;
+  margin: 0 !important;
+  font-size: 8px !important;
+  line-height: 1.35 !important;
+  letter-spacing: .085em !important;
+  overflow-wrap: anywhere;
+}
+
+.lifeos .academics-performance-grid > .academics-performance-card > strong {
+  display: block !important;
+  margin: 5px 0 3px !important;
+  color: var(--foreground) !important;
+  font-size: clamp(25px, 2vw, 31px) !important;
+  line-height: 1.05 !important;
+  letter-spacing: -.035em !important;
+  font-variant-numeric: tabular-nums;
+  text-shadow: none !important;
+}
+
+.lifeos .academics-performance-grid > .academics-performance-card > small {
+  display: block !important;
+  min-width: 0 !important;
+  color: var(--muted) !important;
+  font-size: 9px !important;
+  line-height: 1.4 !important;
+  overflow-wrap: anywhere;
+}
+
+/* Remove any legacy grid assumptions left by earlier GPA overview styling. */
+.lifeos .academics-performance-grid > .academics-course-grade-card {
+  display: none !important;
+}
+
+@media (max-width: 900px) {
+  .lifeos .academics-performance-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .lifeos .academics-performance-grid > .academics-projected-gpa-card {
+    grid-column: 1 / -1 !important;
+  }
+}
+
+@media (max-width: 560px) {
+  .lifeos .academics-grade-overview { padding: 11px !important; }
+  .lifeos .academics-grade-overview-top {
+    align-items: stretch !important;
+  }
+  .lifeos .academics-grade-overview-actions {
+    justify-content: flex-start !important;
+  }
+  .lifeos .academics-performance-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 8px !important;
+  }
+  .lifeos .academics-performance-grid > .academics-projected-gpa-card {
+    grid-column: auto !important;
+  }
+  .lifeos .academics-performance-grid > .academics-performance-card {
+    min-height: 88px !important;
+    padding: 11px 12px !important;
+  }
+}

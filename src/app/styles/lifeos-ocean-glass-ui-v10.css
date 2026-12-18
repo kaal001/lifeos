@@ -1,0 +1,467 @@
+/* LIFEOS_OCEAN_GLASS_UI_REFINEMENT_V10
+   Root-cause repair for global CSS-module selectors, landing card surfaces,
+   CTA buttons, sticky header overlap, and the authenticated app background.
+   Local UI only: no routes, data, React components, or database changes.
+*/
+
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+  --background: #EAF1F4;
+  --bg: #EAF1F4;
+  --surface: rgba(255, 255, 255, .88);
+  --surface-muted: rgba(230, 239, 243, .94);
+  --panel: rgba(248, 251, 252, .88);
+  --sidebar: rgba(232, 241, 245, .94);
+  --foreground: #173142;
+  --text: #173142;
+  --muted: #536B79;
+  --border: rgba(31, 70, 91, .20);
+  --line: rgba(31, 70, 91, .16);
+  --primary: #246F89;
+  --primary-hover: #1C5D75;
+  --accent: #8B643E;
+  --accent-strong: #8B643E;
+  --accent-soft: rgba(139, 100, 62, .12);
+  --accent-blue: #287D99;
+  --accent-blue-soft: rgba(40, 125, 153, .12);
+  --button-primary-bg: #DCC6A7;
+  --button-primary-hover: #CFB58F;
+  --button-primary-text: #193242;
+  --button-secondary-bg: rgba(255, 255, 255, .74);
+  --input-bg: rgba(255, 255, 255, .90);
+  --glass-bg: rgba(255, 255, 255, .68);
+  --glass-bg-strong: rgba(248, 252, 253, .88);
+  --glass-stroke: rgba(36, 82, 105, .22);
+  --glass-highlight: rgba(255, 255, 255, .86);
+  --glass-shadow: 0 22px 58px rgba(28, 67, 88, .11);
+  --shadow: 0 18px 46px rgba(28, 67, 88, .09);
+  --focus-ring: rgba(40, 125, 153, .28);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #061B29;
+  --bg: #061B29;
+  --surface: rgba(12, 43, 60, .86);
+  --surface-muted: rgba(17, 54, 72, .90);
+  --panel: rgba(9, 39, 57, .86);
+  --sidebar: rgba(5, 28, 43, .94);
+  --foreground: #F2F5F5;
+  --text: #F2F5F5;
+  --muted: #B7C8D1;
+  --border: rgba(174, 209, 223, .25);
+  --line: rgba(174, 209, 223, .19);
+  --primary: #79C5DD;
+  --primary-hover: #9AD8E9;
+  --accent: #E2CEB2;
+  --accent-strong: #E2CEB2;
+  --accent-soft: rgba(226, 206, 178, .15);
+  --accent-blue: #65BEDB;
+  --accent-blue-soft: rgba(101, 190, 219, .14);
+  --button-primary-bg: #E4D1B7;
+  --button-primary-hover: #F0E2CE;
+  --button-primary-text: #132C3A;
+  --button-secondary-bg: rgba(17, 53, 71, .78);
+  --input-bg: rgba(8, 35, 51, .88);
+  --glass-bg: rgba(10, 42, 59, .72);
+  --glass-bg-strong: rgba(12, 48, 67, .90);
+  --glass-stroke: rgba(183, 216, 228, .30);
+  --glass-highlight: rgba(231, 244, 248, .17);
+  --glass-shadow: 0 26px 72px rgba(0, 0, 0, .30);
+  --shadow: 0 22px 60px rgba(0, 0, 0, .26);
+  --focus-ring: rgba(121, 197, 221, .34);
+}
+
+/* One continuous Ocean background. Keep decorative overlays subtle so they
+   cannot look like a second colour sheet laid over the page. */
+html,
+body {
+  min-height: 100%;
+  background-color: var(--background) !important;
+  color: var(--foreground) !important;
+}
+
+body {
+  background: var(--background) !important;
+  background-image: none !important;
+  transition: background-color .22s ease, color .22s ease;
+}
+
+body::before {
+  opacity: .075 !important;
+  background-size: 88px 88px !important;
+}
+
+body::after {
+  opacity: .16 !important;
+  background:
+    radial-gradient(420px circle at var(--lifeos-pointer-x, 50vw) var(--lifeos-pointer-y, 42vh), color-mix(in srgb, var(--accent-blue) 10%, transparent) 0%, transparent 74%),
+    radial-gradient(ellipse at 18% 18%, color-mix(in srgb, var(--accent) 4%, transparent), transparent 40%),
+    radial-gradient(ellipse at 84% 76%, color-mix(in srgb, var(--accent-blue) 5%, transparent), transparent 42%) !important;
+}
+
+/* The app shell inherits the page background. Only the sidebar and topbar
+   are separate glass surfaces; the main panel must not add another overlay. */
+.lifeos,
+.lifeos > .main-panel {
+  color: var(--foreground) !important;
+  background: transparent !important;
+  background-image: none !important;
+}
+
+.lifeos > .main-panel > .topbar {
+  color: var(--foreground) !important;
+  background: color-mix(in srgb, var(--background) 88%, var(--surface)) !important;
+  border: 1px solid var(--glass-stroke) !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 12px 32px rgba(0, 0, 0, .10) !important;
+  backdrop-filter: blur(28px) saturate(155%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(155%) !important;
+}
+
+.lifeos > .sidebar {
+  background: color-mix(in srgb, var(--sidebar) 94%, transparent) !important;
+  border-color: var(--glass-stroke) !important;
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight) !important;
+  backdrop-filter: blur(30px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(160%) !important;
+}
+
+/* App topbar controls stay compact and distinct from large content cards. */
+.lifeos > .main-panel > .topbar .date-chip,
+.lifeos > .main-panel > .topbar .theme-toggle,
+.lifeos > .main-panel > .topbar .icon-button,
+.lifeos > .main-panel > .topbar .notification-button {
+  background: color-mix(in srgb, var(--surface) 90%, transparent) !important;
+  border-color: var(--glass-stroke) !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight) !important;
+}
+
+/* Landing page gets exactly the same background foundation in both modes. */
+html[data-theme] main[class*="page"] {
+  color: var(--foreground) !important;
+  background:
+    radial-gradient(ellipse at 15% 3%, color-mix(in srgb, var(--accent-blue) 9%, transparent), transparent 38%),
+    radial-gradient(ellipse at 88% 22%, color-mix(in srgb, var(--accent) 5%, transparent), transparent 35%),
+    var(--background) !important;
+}
+
+html[data-theme] main[class*="page"]::before {
+  opacity: .10 !important;
+  background-size: 88px 88px !important;
+}
+
+/* Do not keep a sticky header over the feature cards while users scroll.
+   It remains a floating glass header at the top of the landing page. */
+html[data-theme] main[class*="page"] > header[class*="header__"] {
+  position: relative !important;
+  top: auto !important;
+  z-index: 20 !important;
+  width: min(1240px, calc(100% - 72px)) !important;
+  min-height: 76px !important;
+  margin: 14px auto 0 !important;
+  padding: 0 22px !important;
+  border: 1px solid var(--glass-stroke) !important;
+  border-radius: 22px !important;
+  background: color-mix(in srgb, var(--surface) 94%, var(--background)) !important;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .14), inset 0 1px 0 var(--glass-highlight) !important;
+  backdrop-filter: blur(30px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(165%) !important;
+}
+
+html[data-theme] main[class*="page"] [class*="desktopNav__"] {
+  gap: clamp(16px, 2.2vw, 30px) !important;
+}
+
+html[data-theme] main[class*="page"] [class*="headerActions__"] {
+  gap: 14px !important;
+}
+
+html[data-theme] main[class*="page"] [class*="desktopNav__"] a,
+html[data-theme] main[class*="page"] [class*="signInLink__"],
+html[data-theme] main[class*="page"] [class*="footerLinks__"] a {
+  color: var(--muted) !important;
+  font-weight: 650 !important;
+  transition: color .18s ease !important;
+}
+
+html[data-theme] main[class*="page"] [class*="desktopNav__"] a:hover,
+html[data-theme] main[class*="page"] [class*="signInLink__"]:hover,
+html[data-theme] main[class*="page"] [class*="footerLinks__"] a:hover {
+  color: var(--accent) !important;
+}
+
+/* Parent cards only. The double-underscore suffix avoids matching children
+   like featureCardTop__hash, featureCardBottom__hash or priceCardGlow__hash. */
+html[data-theme] main[class*="page"] [class*="featureCard__"],
+html[data-theme] main[class*="page"] [class*="workflowCard__"],
+html[data-theme] main[class*="page"] [class*="priceCard__"],
+html[data-theme] main[class*="page"] [class*="faqItem__"],
+html[data-theme] main[class*="page"] [class*="finalCta__"],
+html[data-theme] main[class*="page"] [class*="pricingSection__"],
+html[data-theme] main[class*="page"] [class*="introStrip__"],
+html[data-theme] main[class*="page"] [class*="mockWindow__"],
+html[data-theme] main[class*="page"] [class*="floatingCard__"] {
+  color: var(--foreground) !important;
+  border: 1px solid var(--glass-stroke) !important;
+  border-radius: 23px !important;
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight) !important;
+  backdrop-filter: blur(32px) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(175%) !important;
+  overflow: hidden;
+}
+
+html[data-theme="dark"] main[class*="page"] [class*="featureCard__"],
+html[data-theme="dark"] main[class*="page"] [class*="workflowCard__"],
+html[data-theme="dark"] main[class*="page"] [class*="priceCard__"],
+html[data-theme="dark"] main[class*="page"] [class*="faqItem__"],
+html[data-theme="dark"] main[class*="page"] [class*="finalCta__"],
+html[data-theme="dark"] main[class*="page"] [class*="pricingSection__"],
+html[data-theme="dark"] main[class*="page"] [class*="introStrip__"],
+html[data-theme="dark"] main[class*="page"] [class*="mockWindow__"],
+html[data-theme="dark"] main[class*="page"] [class*="floatingCard__"] {
+  background:
+    radial-gradient(ellipse at 8% 0%, rgba(224, 237, 242, .10), transparent 46%),
+    linear-gradient(145deg, rgba(20, 61, 81, .88), rgba(7, 31, 47, .92)) !important;
+  border-color: rgba(190, 219, 229, .24) !important;
+  box-shadow: 0 24px 58px rgba(0, 0, 0, .22), inset 0 1px 0 rgba(255, 255, 255, .15), inset 0 -1px 0 rgba(220, 203, 181, .045) !important;
+}
+
+html[data-theme="light"] main[class*="page"] [class*="featureCard__"],
+html[data-theme="light"] main[class*="page"] [class*="workflowCard__"],
+html[data-theme="light"] main[class*="page"] [class*="priceCard__"],
+html[data-theme="light"] main[class*="page"] [class*="faqItem__"],
+html[data-theme="light"] main[class*="page"] [class*="finalCta__"],
+html[data-theme="light"] main[class*="page"] [class*="pricingSection__"],
+html[data-theme="light"] main[class*="page"] [class*="introStrip__"],
+html[data-theme="light"] main[class*="page"] [class*="mockWindow__"],
+html[data-theme="light"] main[class*="page"] [class*="floatingCard__"] {
+  background:
+    radial-gradient(ellipse at 8% 0%, rgba(255, 255, 255, .92), transparent 52%),
+    linear-gradient(145deg, rgba(255, 255, 255, .96), rgba(229, 240, 244, .94)) !important;
+  border-color: rgba(36, 82, 105, .20) !important;
+  box-shadow: 0 20px 52px rgba(28, 67, 88, .11), inset 0 1px 0 rgba(255, 255, 255, .92), inset 0 -1px 0 rgba(139, 100, 62, .045) !important;
+}
+
+/* Nested rows must stay content, not accidentally become additional cards. */
+html[data-theme] main[class*="page"] [class*="featureCardTop__"],
+html[data-theme] main[class*="page"] [class*="featureCardBottom__"] {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-theme] main[class*="page"] [class*="featureCard__"] {
+  min-height: 280px !important;
+  padding: 25px 25px 21px !important;
+  border-radius: 24px !important;
+  transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease !important;
+}
+
+html[data-theme] main[class*="page"] [class*="featureCard__"]::before {
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 20%, transparent), transparent 72%) !important;
+  opacity: .65 !important;
+}
+
+html[data-theme] main[class*="page"] [class*="featureCardTop__"] {
+  display: flex !important;
+  min-height: 46px !important;
+  align-items: center !important;
+  margin: 0 0 12px !important;
+  padding: 0 !important;
+}
+
+html[data-theme] main[class*="page"] [class*="featureIcon__"],
+html[data-theme] main[class*="page"] [class*="workflowIcon__"],
+html[data-theme] main[class*="page"] [class*="pricePlanIcon__"],
+html[data-theme] main[class*="page"] [class*="finalCtaIcon__"] {
+  display: grid !important;
+  width: 46px !important;
+  height: 46px !important;
+  place-items: center !important;
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--glass-stroke)) !important;
+  border-radius: 15px !important;
+  color: var(--accent) !important;
+  background: color-mix(in srgb, var(--accent) 11%, var(--surface)) !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 8px 20px rgba(0, 0, 0, .08) !important;
+}
+
+html[data-theme] main[class*="page"] [class*="featureTag__"],
+html[data-theme] main[class*="page"] [class*="sectionKicker__"],
+html[data-theme] main[class*="page"] [class*="pricePlanLabel__"] {
+  color: var(--accent) !important;
+}
+
+html[data-theme] main[class*="page"] [class*="featureCard__"] h3,
+html[data-theme] main[class*="page"] [class*="workflowCard__"] h3,
+html[data-theme] main[class*="page"] [class*="priceCard__"] h3,
+html[data-theme] main[class*="page"] [class*="sectionHeading__"] h2,
+html[data-theme] main[class*="page"] [class*="workflowHeading__"] h2,
+html[data-theme] main[class*="page"] [class*="pricingCopy__"] h2,
+html[data-theme] main[class*="page"] [class*="finalCta__"] h2 {
+  color: var(--foreground) !important;
+  text-shadow: none !important;
+}
+
+html[data-theme] main[class*="page"] [class*="featureCard__"] > p,
+html[data-theme] main[class*="page"] [class*="workflowCard__"] p,
+html[data-theme] main[class*="page"] [class*="priceDescription__"],
+html[data-theme] main[class*="page"] [class*="sectionHeading__"] > p,
+html[data-theme] main[class*="page"] [class*="workflowHeading__"] > p,
+html[data-theme] main[class*="page"] [class*="pricingCopy__"] > p {
+  color: var(--muted) !important;
+  line-height: 1.8 !important;
+}
+
+html[data-theme] main[class*="page"] [class*="featureCardBottom__"] {
+  display: flex !important;
+  width: 100% !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  margin-top: auto !important;
+  padding: 15px 0 0 !important;
+  border-top: 1px solid var(--line) !important;
+  color: var(--muted) !important;
+  font-size: 10px !important;
+  font-weight: 650 !important;
+}
+
+html[data-theme] main[class*="page"] [class*="featureCardBottom__"] svg {
+  color: var(--accent) !important;
+  transition: transform .18s ease !important;
+}
+
+html[data-theme] main[class*="page"] [class*="featureCard__"]:hover,
+html[data-theme] main[class*="page"] [class*="workflowCard__"]:hover,
+html[data-theme] main[class*="page"] [class*="priceCard__"]:hover {
+  transform: translateY(-4px) !important;
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--glass-stroke)) !important;
+  box-shadow: var(--glass-shadow), 0 0 26px color-mix(in srgb, var(--accent-blue) 8%, transparent), inset 0 1px 0 var(--glass-highlight) !important;
+}
+
+html[data-theme] main[class*="page"] [class*="featureCard__"]:hover [class*="featureCardBottom__"] svg {
+  transform: translateX(4px) !important;
+}
+
+/* Primary actions use warm beige; blue stays as the product identity/secondary light. */
+html[data-theme] main[class*="page"] [class*="headerCta__"],
+html[data-theme] main[class*="page"] [class*="primaryButton__"],
+html[data-theme] main[class*="page"] [class*="priceButton__"] {
+  display: inline-flex !important;
+  min-height: 46px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  padding: 0 19px !important;
+  border: 1px solid color-mix(in srgb, var(--accent) 48%, var(--glass-stroke)) !important;
+  border-radius: 14px !important;
+  color: var(--button-primary-text) !important;
+  background: linear-gradient(115deg, var(--button-primary-bg), color-mix(in srgb, var(--button-primary-bg) 82%, #FFFFFF)) !important;
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--accent) 15%, transparent), inset 0 1px 0 rgba(255,255,255,.66) !important;
+  font-weight: 750 !important;
+  text-decoration: none !important;
+  transition: transform .18s ease, box-shadow .18s ease, filter .18s ease !important;
+}
+
+html[data-theme] main[class*="page"] [class*="headerCta__"]:hover,
+html[data-theme] main[class*="page"] [class*="primaryButton__"]:hover,
+html[data-theme] main[class*="page"] [class*="priceButton__"]:hover {
+  color: var(--button-primary-text) !important;
+  background: linear-gradient(115deg, var(--button-primary-hover), var(--button-primary-bg)) !important;
+  box-shadow: 0 14px 32px color-mix(in srgb, var(--accent) 20%, transparent), inset 0 1px 0 rgba(255,255,255,.72) !important;
+  transform: translateY(-2px) !important;
+  filter: none !important;
+}
+
+html[data-theme] main[class*="page"] [class*="secondaryButton__"] {
+  display: inline-flex !important;
+  min-height: 46px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  padding: 0 18px !important;
+  border: 1px solid var(--glass-stroke) !important;
+  border-radius: 14px !important;
+  color: var(--foreground) !important;
+  background: color-mix(in srgb, var(--surface) 84%, transparent) !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight) !important;
+  backdrop-filter: blur(24px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(160%) !important;
+}
+
+html[data-theme] main[class*="page"] [class*="secondaryButton__"]:hover {
+  color: var(--accent) !important;
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--glass-stroke)) !important;
+  background: color-mix(in srgb, var(--accent-soft) 65%, var(--surface)) !important;
+  transform: translateY(-1px) !important;
+}
+
+html[data-theme] main[class*="page"] [class*="heroGradient__"],
+html[data-theme] main[class*="page"] [class*="sectionHeading__"] h2 span,
+html[data-theme] main[class*="page"] [class*="workflowHeading__"] h2 span,
+html[data-theme] main[class*="page"] [class*="pricingCopy__"] h2 span,
+html[data-theme] main[class*="page"] [class*="finalCta__"] h2 span {
+  color: var(--accent) !important;
+  background: none !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+html[data-theme] main[class*="page"] [class*="faqItem__"] summary,
+html[data-theme] main[class*="page"] [class*="priceFeatures__"] li {
+  color: var(--foreground) !important;
+}
+
+html[data-theme] main[class*="page"] [class*="faqItem__"] summary svg,
+html[data-theme] main[class*="page"] [class*="priceFeatures__"] li svg {
+  color: var(--accent) !important;
+}
+
+@media (max-width: 900px) {
+  html[data-theme] main[class*="page"] > header[class*="header__"] {
+    width: calc(100% - 32px) !important;
+    min-height: 68px !important;
+    padding-inline: 16px !important;
+  }
+
+  html[data-theme] main[class*="page"] [class*="featuresGrid__"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 620px) {
+  html[data-theme] main[class*="page"] > header[class*="header__"] {
+    width: calc(100% - 24px) !important;
+    min-height: 62px !important;
+    margin-top: 10px !important;
+    padding-inline: 12px !important;
+    border-radius: 16px !important;
+  }
+
+  html[data-theme] main[class*="page"] [class*="featuresGrid__"] {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 13px !important;
+  }
+
+  html[data-theme] main[class*="page"] [class*="featureCard__"] {
+    min-height: 238px !important;
+    padding: 21px !important;
+  }
+
+  html[data-theme] main[class*="page"] [class*="headerActions__"] {
+    gap: 8px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme] main[class*="page"] *,
+  html[data-theme] main[class*="page"] *::before,
+  html[data-theme] main[class*="page"] *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}

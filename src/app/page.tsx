@@ -13,7 +13,6 @@ import {
   LockKeyhole,
   Menu,
   Sparkles,
-  Target,
   Timer,
   Zap,
 } from "lucide-react";
@@ -23,7 +22,6 @@ import styles from "./landing.module.css";
 const features = [
   {
     icon: CircleCheck,
-    number: "01",
     title: "My Day",
     description:
       "Turn your plans into manageable daily tasks. Set priorities, check off progress, and focus on what matters.",
@@ -31,23 +29,13 @@ const features = [
   },
   {
     icon: Activity,
-    number: "02",
     title: "Trackers",
     description:
       "Track the small things that add up: routines, study time, water intake, and personal habits.",
     tag: "BUILD CONSISTENCY",
   },
   {
-    icon: Target,
-    number: "03",
-    title: "Goals",
-    description:
-      "Break big ambitions into smaller milestones and make your progress easier to see.",
-    tag: "LONG-TERM GROWTH",
-  },
-  {
     icon: BookOpen,
-    number: "04",
     title: "Academics",
     description:
       "Organise courses, assessments, marks, grading scales, and your academic progress in one place.",
@@ -55,7 +43,6 @@ const features = [
   },
   {
     icon: Dumbbell,
-    number: "05",
     title: "Fitness",
     description:
       "Plan your workout sessions, record exercises, and follow your training history.",
@@ -63,11 +50,17 @@ const features = [
   },
   {
     icon: Layers3,
-    number: "06",
     title: "Personal Growth",
     description:
       "Organise learning paths, practice sessions, milestones, projects, and useful resources.",
     tag: "KEEP LEARNING",
+  },
+  {
+    icon: BarChart3,
+    title: "Analytics",
+    description:
+      "Turn your activity into clear weekly insights and understand where your time goes.",
+    tag: "SEE YOUR PROGRESS",
   },
 ];
 
@@ -75,7 +68,7 @@ const faqs = [
   {
     question: "What is LifeOS?",
     answer:
-      "LifeOS is a personal productivity workspace for organising daily tasks, habits, goals, academics, fitness, learning, and progress.",
+      "LifeOS is a personal productivity workspace for organising daily tasks, habits, academics, fitness, learning, and progress.",
   },
   {
     question: "Is LifeOS free to use?",
@@ -159,7 +152,7 @@ export default function LandingPage() {
           </h1>
 
           <p className={styles.heroDescription}>
-            Bring your daily plans, goals, studies, fitness, and personal
+            Bring your daily plans, routines, studies, fitness, and personal
             growth into one thoughtful workspace. Less chaos. More progress.
           </p>
 
@@ -205,7 +198,7 @@ export default function LandingPage() {
                 <CircleCheck size={15} />
               </div>
               <div className={styles.mockSideIcon}>
-                <Target size={15} />
+                <CircleCheck size={15} />
               </div>
               <div className={styles.mockSideIcon}>
                 <BookOpen size={15} />
@@ -290,7 +283,7 @@ export default function LandingPage() {
 
           <div className={`${styles.floatingCard} ${styles.floatingCardProgress}`}>
             <span className={styles.floatingIcon}>
-              <Target size={17} />
+              <Sparkles size={17} />
             </span>
             <span className={styles.floatingText}>
               <small>KEEP MOVING</small>
@@ -327,7 +320,7 @@ export default function LandingPage() {
         <p>A home for the things you&apos;re working toward.</p>
         <div className={styles.introItems}>
           <span><CircleCheck size={14} /> Daily focus</span>
-          <span><Target size={14} /> Meaningful goals</span>
+          <span><Sparkles size={14} /> Personal growth</span>
           <span><BookOpen size={14} /> Better learning</span>
           <span><Activity size={14} /> Real progress</span>
         </div>
@@ -352,12 +345,11 @@ export default function LandingPage() {
             const Icon = feature.icon;
 
             return (
-              <article className={styles.featureCard} key={feature.number}>
+              <article className={styles.featureCard} key={feature.title}>
                 <div className={styles.featureCardTop}>
                   <span className={styles.featureIcon}>
                     <Icon size={21} />
                   </span>
-                  <span className={styles.featureNumber}>{feature.number}</span>
                 </div>
 
                 <span className={styles.featureTag}>{feature.tag}</span>
@@ -384,7 +376,7 @@ export default function LandingPage() {
           <span className={styles.sectionKicker}>SIMPLE BY DESIGN</span>
           <h2>A better system.
             <br />
-            <span>Three small steps.</span>
+            <span>A smoother way forward.</span>
           </h2>
           <p>
             You don&apos;t need another complicated routine. You need a place
@@ -394,21 +386,18 @@ export default function LandingPage() {
 
         <div className={styles.workflowSteps}>
           <article className={styles.workflowCard}>
-            <span className={styles.workflowNumber}>01</span>
             <div className={styles.workflowIcon}><Layers3 size={22} /></div>
             <h3>Bring it together</h3>
-            <p>Organise the work, routines, and goals that matter to you.</p>
+            <p>Bring your work, routines, and learning into one clear space.</p>
           </article>
 
           <article className={styles.workflowCard}>
-            <span className={styles.workflowNumber}>02</span>
             <div className={styles.workflowIcon}><Timer size={22} /></div>
             <h3>Show up daily</h3>
             <p>Make manageable plans and record the effort you put in.</p>
           </article>
 
           <article className={styles.workflowCard}>
-            <span className={styles.workflowNumber}>03</span>
             <div className={styles.workflowIcon}><BarChart3 size={22} /></div>
             <h3>See your progress</h3>
             <p>Use your history and milestones to understand how you grow.</p>
@@ -461,7 +450,7 @@ export default function LandingPage() {
           <ul className={styles.priceFeatures}>
             {[
               "My Day task planning",
-              "Trackers and personal goals",
+              "Trackers and personal habits",
               "Academics and grade tracking",
               "Fitness and workout logs",
               "Personal Growth workspace",

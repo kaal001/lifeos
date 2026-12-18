@@ -1,0 +1,347 @@
+/* LIFEOS_OCEAN_BEIGE_GLASS_V5
+   Ocean Blue + Warm Beige / Intense Glassmorphism
+   Semantic tokens are paired for both themes. Keep the existing LifeOS logo/assets.
+*/
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+  --background: #EAF1F4;
+  --bg: #EAF1F4;
+  --surface: rgba(255, 255, 255, .84);
+  --surface-muted: rgba(226, 237, 242, .92);
+  --panel: rgba(255, 255, 255, .76);
+  --sidebar: rgba(225, 236, 242, .90);
+  --foreground: #173142;
+  --text: #173142;
+  --muted: #536B79;
+  --border: rgba(31, 70, 91, .22);
+  --line: rgba(31, 70, 91, .19);
+  --primary: #246F89;
+  --primary-hover: #1C5D75;
+  --accent: #8B643E;
+  --accent-strong: #8B643E;
+  --accent-soft: rgba(139, 100, 62, .13);
+  --accent-blue: #287D99;
+  --accent-blue-soft: rgba(40, 125, 153, .13);
+  --primary-foreground: #FFFFFF;
+  --button-primary-bg: #DCC6A7;
+  --button-primary-hover: #CFB58F;
+  --button-primary-text: #193242;
+  --button-secondary-bg: rgba(255, 255, 255, .62);
+  --input-bg: rgba(255, 255, 255, .78);
+  --glass-bg: rgba(255, 255, 255, .70);
+  --glass-bg-strong: rgba(255, 255, 255, .84);
+  --glass-stroke: rgba(36, 82, 105, .24);
+  --glass-highlight: rgba(255, 255, 255, .82);
+  --glass-shadow: 0 22px 58px rgba(28, 67, 88, .12);
+  --success: #207553;
+  --danger: #B3424E;
+  --warning: #84591F;
+  --shadow: 0 18px 46px rgba(28, 67, 88, .10);
+  --chart-1: #287D99;
+  --chart-2: #8B643E;
+  --chart-3: #629A87;
+  --focus-ring: rgba(40, 125, 153, .28);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #061B29;
+  --bg: #061B29;
+  --surface: rgba(11, 42, 59, .78);
+  --surface-muted: rgba(18, 57, 75, .86);
+  --panel: rgba(10, 43, 61, .74);
+  --sidebar: rgba(4, 25, 39, .88);
+  --foreground: #F2F5F5;
+  --text: #F2F5F5;
+  --muted: #B7C8D1;
+  --border: rgba(174, 209, 223, .27);
+  --line: rgba(174, 209, 223, .22);
+  --primary: #79C5DD;
+  --primary-hover: #9AD8E9;
+  --accent: #E2CEB2;
+  --accent-strong: #E2CEB2;
+  --accent-soft: rgba(226, 206, 178, .16);
+  --accent-blue: #65BEDB;
+  --accent-blue-soft: rgba(101, 190, 219, .16);
+  --primary-foreground: #082333;
+  --button-primary-bg: #E4D1B7;
+  --button-primary-hover: #F0E2CE;
+  --button-primary-text: #132C3A;
+  --button-secondary-bg: rgba(16, 53, 72, .66);
+  --input-bg: rgba(8, 35, 51, .78);
+  --glass-bg: rgba(10, 42, 59, .68);
+  --glass-bg-strong: rgba(12, 48, 67, .84);
+  --glass-stroke: rgba(183, 216, 228, .30);
+  --glass-highlight: rgba(231, 244, 248, .16);
+  --glass-shadow: 0 26px 72px rgba(0, 0, 0, .32);
+  --success: #8AD6B2;
+  --danger: #F3A4A9;
+  --warning: #F0D09B;
+  --shadow: 0 22px 60px rgba(0, 0, 0, .28);
+  --chart-1: #79C5DD;
+  --chart-2: #E2CEB2;
+  --chart-3: #8AD6B2;
+  --focus-ring: rgba(121, 197, 221, .34);
+}
+
+html, body {
+  background-color: var(--background) !important;
+  color: var(--foreground);
+  color-scheme: inherit;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 12% 0%, color-mix(in srgb, var(--accent-blue) 16%, transparent), transparent 36%),
+    radial-gradient(ellipse at 82% 14%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 34%),
+    radial-gradient(ellipse at 48% 100%, color-mix(in srgb, var(--accent-blue) 8%, transparent), transparent 42%),
+    var(--background) !important;
+  background-attachment: fixed !important;
+  color: var(--foreground) !important;
+}
+
+/* Replace previous blue-only grid/glow with restrained ocean + beige ambient light. */
+body::before {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--glass-stroke) 24%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--glass-stroke) 24%, transparent) 1px, transparent 1px) !important;
+  background-size: 76px 76px !important;
+  opacity: .28 !important;
+}
+body::after {
+  background:
+    radial-gradient(440px circle at var(--lifeos-pointer-x, 50vw) var(--lifeos-pointer-y, 42vh), color-mix(in srgb, var(--accent-blue) 15%, transparent) 0%, transparent 72%),
+    radial-gradient(ellipse at 18% 30%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 38%),
+    radial-gradient(ellipse at 78% 70%, color-mix(in srgb, var(--accent-blue) 8%, transparent), transparent 42%) !important;
+  opacity: .76 !important;
+}
+
+/* Main authenticated application shell. */
+.lifeos {
+  color: var(--foreground) !important;
+  background:
+    radial-gradient(ellipse at 12% 0%, color-mix(in srgb, var(--accent-blue) 13%, transparent), transparent 38%),
+    radial-gradient(ellipse at 92% 16%, color-mix(in srgb, var(--accent) 6%, transparent), transparent 36%),
+    transparent !important;
+}
+
+.lifeos > .sidebar {
+  color: var(--foreground) !important;
+  background: linear-gradient(155deg, color-mix(in srgb, var(--glass-bg-strong) 92%, transparent), color-mix(in srgb, var(--sidebar) 94%, transparent)) !important;
+  border-color: var(--glass-stroke) !important;
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight) !important;
+  backdrop-filter: blur(32px) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(175%) !important;
+}
+
+.lifeos .topbar {
+  color: var(--foreground) !important;
+  background: linear-gradient(110deg, color-mix(in srgb, var(--glass-bg-strong) 86%, transparent), color-mix(in srgb, var(--surface) 78%, transparent)) !important;
+  border-color: var(--glass-stroke) !important;
+  box-shadow: 0 16px 42px color-mix(in srgb, var(--foreground) 5%, transparent), inset 0 1px 0 var(--glass-highlight) !important;
+  backdrop-filter: blur(30px) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(175%) !important;
+}
+
+.lifeos :is(.workspace-switcher, .date-chip, .account-menu, .mobile-account-menu, .sidebar-controls, .sidebar-controls button, .nav-reopen-button) {
+  color: var(--foreground) !important;
+  background: color-mix(in srgb, var(--glass-bg-strong) 82%, transparent) !important;
+  border-color: var(--glass-stroke) !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight) !important;
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+}
+
+/* Shared glass cards across academics, dashboard, fitness, analytics, growth and trackers. */
+.lifeos :is(
+  .panel, .stat-card, .welcome-section, .academics-summary-card,
+  .academics-grade-overview, .academics-course-card, .academics-course-grade-summary,
+  .academics-grade-panel, .academics-performance-card, .academics-current-gpa-card,
+  .academics-previous-gpa-card, .academics-course-grade-card, .academics-projected-cgpa,
+  .academics-cgpa-settings, .academics-course-form, .academics-assessment-card,
+  .fitness-session-hero, .fitness-summary-card, .fitness-form, .fitness-routine-panel,
+  .fitness-routine-day-navigation, .fitness-routine-list-column, .fitness-routine-detail,
+  .settings-card, .settings-next-card, .tracker-card, .goal-card, .analytics-card,
+  .analytics-panel, .personal-growth-card, .planner-panel, .cloud-data-warning,
+  .cloud-load-warning, .walk-metric, .walk-map-card, .walk-control-card, .walk-history-card,
+  .my-day-card, .task-card, .habit-card, .growth-card
+) {
+  color: var(--foreground) !important;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--glass-bg-strong) 94%, transparent), color-mix(in srgb, var(--surface-muted) 78%, transparent)) !important;
+  border-color: var(--glass-stroke) !important;
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight) !important;
+  backdrop-filter: blur(26px) saturate(165%);
+  -webkit-backdrop-filter: blur(26px) saturate(165%);
+}
+
+.lifeos :is(.panel, .stat-card, .academics-grade-overview, .academics-course-card,
+  .fitness-session-hero, .fitness-summary-card, .settings-card, .tracker-card,
+  .analytics-card, .personal-growth-card, .planner-panel) {
+  border-radius: 20px;
+}
+
+.lifeos :is(.nav-item, .nav-item span, .sidebar-section-title) { color: var(--muted) !important; }
+.lifeos .nav-item:hover {
+  color: var(--foreground) !important;
+  background: color-mix(in srgb, var(--accent-blue) 12%, var(--surface)) !important;
+}
+.lifeos .nav-item.active {
+  color: var(--accent) !important;
+  border-color: color-mix(in srgb, var(--accent) 48%, var(--glass-stroke)) !important;
+  background: linear-gradient(110deg, color-mix(in srgb, var(--accent) 17%, var(--surface)), color-mix(in srgb, var(--accent-blue) 13%, var(--surface))) !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 8px 26px color-mix(in srgb, var(--accent-blue) 10%, transparent) !important;
+}
+
+.lifeos :is(h1, h2, h3, h4, h5, h6, strong, label, legend) { color: var(--foreground); }
+.lifeos :is(p, small, .muted, .description, .fitness-kicker, .academics-inline-note,
+  .academics-grade-scale-note, .fitness-session-heading p, .fitness-session-progress > p,
+  .analytics-subtitle, .walk-header p, .walk-history-total) { color: var(--muted); }
+.lifeos :is(.academics-grade-overview-kicker, .academics-performance-kicker,
+  .academics-icon, .fitness-kicker-icon, .walk-history-icon, .personal-growth-icon) {
+  color: var(--accent) !important;
+}
+
+/* Warm-beige primary actions; blue remains the supporting/system accent. */
+.lifeos :is(.primary-button, .academics-primary-button, .planner-submit, .walk-action-start,
+  .fitness-add-button, .personal-growth-create-button, .primary-action, .button-primary) {
+  color: var(--button-primary-text) !important;
+  background: linear-gradient(112deg, var(--button-primary-bg), color-mix(in srgb, var(--button-primary-bg) 82%, #FFFFFF)) !important;
+  border: 1px solid color-mix(in srgb, var(--accent) 58%, var(--glass-stroke)) !important;
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--accent) 17%, transparent), inset 0 1px 0 rgba(255,255,255,.58) !important;
+}
+.lifeos :is(.primary-button, .academics-primary-button, .planner-submit, .walk-action-start,
+  .fitness-add-button, .personal-growth-create-button, .primary-action, .button-primary):hover:not(:disabled) {
+  background: var(--button-primary-hover) !important;
+  transform: translateY(-1px);
+}
+.lifeos :is(.secondary-button, .academics-secondary-button, .academics-outline-button,
+  .walk-link-button, .fitness-walk-link, .text-button, .icon-button, .notification-button,
+  .theme-toggle, .academics-icon-button) {
+  color: var(--foreground) !important;
+  background: color-mix(in srgb, var(--glass-bg-strong) 78%, transparent) !important;
+  border-color: var(--glass-stroke) !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight) !important;
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+}
+.lifeos :is(button, a, input, select, textarea):focus-visible {
+  outline-color: var(--primary) !important;
+  box-shadow: 0 0 0 3px var(--focus-ring) !important;
+}
+
+/* Form controls keep clear foreground, placeholder and surface contrast in both modes. */
+.lifeos :is(input, select, textarea),
+body :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]) {
+  color: var(--foreground) !important;
+  background: color-mix(in srgb, var(--input-bg) 92%, transparent) !important;
+  border-color: var(--border) !important;
+  caret-color: var(--accent-blue);
+}
+.lifeos :is(input, select, textarea)::placeholder,
+body :is(input, select, textarea)::placeholder { color: var(--muted) !important; opacity: .82; }
+.lifeos option, body option { color: var(--foreground); background: var(--surface); }
+
+/* Modal, popover and menu surfaces. */
+.lifeos :is(.academics-upcoming-modal, .account-menu, .mobile-account-menu,
+  .confirm-dialog, .confirmation-dialog, [role="dialog"], [data-radix-popper-content-wrapper] > *) {
+  color: var(--foreground) !important;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--glass-bg-strong) 96%, transparent), color-mix(in srgb, var(--surface-muted) 88%, transparent)) !important;
+  border-color: var(--glass-stroke) !important;
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight) !important;
+  backdrop-filter: blur(32px) saturate(175%);
+  -webkit-backdrop-filter: blur(32px) saturate(175%);
+}
+
+/* Fill remaining workspace-specific cards and controls from the same glass system. */
+.lifeos :is(
+  .analytics-stat-card, .analytics-recent-panel, .analytics-academic-highlight,
+  .analytics-resource-strip, .fitness-checklist-panel, .fitness-history-panel,
+  .fitness-empty-state, .personal-growth-path-card, .personal-growth-session,
+  .personal-growth-summary-card, .personal-growth-detail-section,
+  .tracker-summary-card, .tracker-history, .goals-summary-card,
+  .planner-stat, .planner-field, .planner-form, .academics-create-form,
+  .academics-assessment-form, .academics-course-edit-form, .tracker-create-form,
+  .goals-create-form, .personal-growth-form, .personal-growth-inline-form
+) {
+  color: var(--foreground) !important;
+  border-color: var(--glass-stroke) !important;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--glass-bg-strong) 90%, transparent), color-mix(in srgb, var(--surface-muted) 80%, transparent)) !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+  backdrop-filter: blur(22px) saturate(155%);
+  -webkit-backdrop-filter: blur(22px) saturate(155%);
+}
+.lifeos :is(
+  .stat-icon, .insight-icon, .habit-symbol, .streak-icon, .goal-icon,
+  .analytics-feature-icon, .analytics-stat-icon, .analytics-mix-icon,
+  .analytics-growth-icon, .analytics-recent-icon, .fitness-session-icon,
+  .fitness-summary-icon, .fitness-empty-icon, .personal-growth-path-icon,
+  .personal-growth-session-icon, .personal-growth-summary-icon,
+  .tracker-summary-icon, .tracker-type-icon, .tracker-empty-icon,
+  .academics-course-icon, .academics-summary-icon, .planner-stat-icon
+) {
+  color: var(--accent) !important;
+  border-color: var(--glass-stroke) !important;
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface)) !important;
+}
+.lifeos :is(
+  .stat-label, .stat-note, .panel-kicker, .dashboard-footer, .section-placeholder,
+  .analytics-stat-label, .analytics-stat-note, .analytics-chart-footnote,
+  .analytics-weekday-note, .analytics-footer-note, .analytics-data-note,
+  .fitness-kicker, .fitness-storage-note, .fitness-history-date,
+  .personal-growth-muted, .personal-growth-description, .personal-growth-storage-note,
+  .tracker-note, .tracker-metadata-edit, .goals-note, .planner-stat-label,
+  .academics-note, .academics-grade-footnote, .task-priority
+) { color: var(--muted) !important; }
+.lifeos :is(.analytics-stat-value, .analytics-course-grade, .fitness-session-heading,
+  .fitness-progress-heading, .personal-growth-heading, .tracker-current-value,
+  .tracker-summary-label, .goals-summary-label, .planner-stat strong,
+  .academics-course-code, .academics-assessment-copy strong) { color: var(--foreground) !important; }
+.lifeos :is(.fitness-date-controls button, .fitness-close-button, .fitness-delete-day,
+  .fitness-delete-exercise, .analytics-range-control button, .analytics-period-tag,
+  .personal-growth-small-button, .personal-growth-icon-button, .tracker-cancel,
+  .tracker-edit, .task-filter, .task-edit-button, .habit-check-in-button) {
+  color: var(--foreground) !important;
+  border-color: var(--glass-stroke) !important;
+  background: color-mix(in srgb, var(--glass-bg-strong) 78%, transparent) !important;
+}
+.lifeos :is(.analytics-growth-bar, .analytics-mix-track, .fitness-progress-track,
+  .personal-growth-progress-track, .tracker-meter, .goal-progress-track,
+  .progress-track, .mini-track) {
+  background: color-mix(in srgb, var(--muted) 19%, var(--surface-muted)) !important;
+}
+.lifeos :is(.analytics-growth-bar > span, .analytics-mix-track > span,
+  .fitness-progress-track > span, .personal-growth-progress-track > span,
+  .tracker-meter > span, .goal-progress-track > span, .progress-track > span) {
+  background: linear-gradient(90deg, var(--primary), var(--accent)) !important;
+}
+.lifeos .welcome-section {
+  background:
+    radial-gradient(ellipse at 88% 12%, color-mix(in srgb, var(--accent-blue) 17%, transparent), transparent 43%),
+    linear-gradient(145deg, color-mix(in srgb, var(--glass-bg-strong) 93%, transparent), color-mix(in srgb, var(--surface-muted) 78%, transparent)) !important;
+}
+
+/* Charts use accessible blue/beige/green series without overriding map imagery. */
+.lifeos :is(.chart-series-primary, .chart-bar-primary) { color: var(--chart-1); fill: var(--chart-1); }
+.lifeos :is(.chart-series-secondary, .chart-bar-secondary) { color: var(--chart-2); fill: var(--chart-2); }
+.lifeos :is(.chart-series-tertiary, .chart-bar-tertiary) { color: var(--chart-3); fill: var(--chart-3); }
+.lifeos svg text { fill: var(--muted); }
+
+/* Status text always has a distinct accessible tone in both themes. */
+.lifeos :is(.success, .status-success, .is-success) { color: var(--success) !important; }
+.lifeos :is(.danger, .status-danger, .is-danger, .error, .walk-error) { color: var(--danger) !important; }
+.lifeos :is(.warning, .status-warning, .is-warning) { color: var(--warning) !important; }
+
+::selection { background: color-mix(in srgb, var(--accent-blue) 38%, var(--surface)); color: var(--foreground); }
+
+@media (hover: hover) and (pointer: fine) {
+  .lifeos :is(.panel, .stat-card, .academics-course-card, .settings-card, .tracker-card,
+    .analytics-card, .personal-growth-card):hover {
+    border-color: color-mix(in srgb, var(--accent) 42%, var(--glass-stroke)) !important;
+    box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight), 0 0 28px color-mix(in srgb, var(--accent-blue) 9%, transparent) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lifeos *, body::before, body::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}

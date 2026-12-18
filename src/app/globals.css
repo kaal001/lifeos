@@ -21,6 +21,13 @@
 @import "./styles/academics-visual-fixes.css";
 
 @import "./styles/academics-layout-repair-v2.css";
+@import "./styles/lifeos-today-improvements.css";
+@import "./styles/lifeos-reference-theme.css";
+@import "./styles/lifeos-ocean-beige-glass.css";
+@import "./styles/academics-gpa-horizontal-v6.css";
+@import "./styles/lifeos-ocean-beige-site-polish-v7.css";
+@import "./styles/lifeos-ocean-glass-theme-v8.css";
+@import "./styles/lifeos-ocean-glass-ui-v10.css";
 /* Fitness routine planner and custom workout editor.
    Main Fitness workspace styles live in ./styles/fitness.css. */
 

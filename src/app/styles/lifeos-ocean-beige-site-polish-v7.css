@@ -1,0 +1,311 @@
+/* LIFEOS_OCEAN_BEIGE_SITE_POLISH_V7
+   Final shell + navigation + public/auth page alignment for Ocean Blue & Beige.
+   Keeps the V5 palette, logo, routes, data and React behavior unchanged.
+*/
+
+html,
+body {
+  min-width: 320px;
+  overflow-x: clip;
+  background-color: var(--background) !important;
+  color: var(--foreground) !important;
+}
+
+.lifeos {
+  min-width: 0;
+  isolation: isolate;
+  color: var(--foreground) !important;
+}
+
+.lifeos > .sidebar {
+  box-sizing: border-box;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding-bottom: 12px;
+}
+
+.lifeos > .sidebar::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.lifeos > .main-panel {
+  min-width: 0;
+  padding-top: 0;
+}
+
+/* A floating topbar aligned with the inset sidebar; no detached full-width strip. */
+.lifeos .topbar {
+  position: sticky;
+  top: 12px;
+  z-index: 35;
+  display: flex;
+  width: auto;
+  min-width: 0;
+  min-height: 68px;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(10px, 1.6vw, 22px);
+  margin: 12px 14px 0;
+  padding: 0 clamp(14px, 2vw, 28px);
+  border: 1px solid var(--glass-stroke) !important;
+  border-radius: 22px;
+  color: var(--foreground) !important;
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--glass-bg-strong) 94%, transparent),
+    color-mix(in srgb, var(--surface) 82%, transparent)
+  ) !important;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, .14), inset 0 1px 0 var(--glass-highlight) !important;
+  backdrop-filter: blur(32px) saturate(175%);
+  -webkit-backdrop-filter: blur(32px) saturate(175%);
+}
+
+.lifeos .breadcrumb {
+  min-width: 0;
+  flex: 1 1 auto;
+  color: var(--muted) !important;
+}
+
+.lifeos .breadcrumb strong {
+  color: var(--foreground) !important;
+}
+
+.lifeos .topbar-actions {
+  display: flex;
+  min-width: 0;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.lifeos .topbar-actions > * {
+  flex: 0 0 auto;
+}
+
+.lifeos .topbar .date-chip {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--glass-stroke) !important;
+  border-radius: 13px;
+  color: var(--foreground) !important;
+  background: color-mix(in srgb, var(--glass-bg-strong) 80%, transparent) !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight) !important;
+  white-space: nowrap;
+}
+
+.lifeos .topbar .date-chip > span:first-child {
+  color: var(--accent-blue) !important;
+}
+
+.lifeos .topbar .icon-button,
+.lifeos .topbar .notification-button,
+.lifeos .topbar .mobile-account-trigger {
+  display: inline-flex;
+  width: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--glass-stroke) !important;
+  border-radius: 13px;
+  color: var(--foreground) !important;
+  background: color-mix(in srgb, var(--glass-bg-strong) 78%, transparent) !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight) !important;
+}
+
+.lifeos .topbar .icon-button:hover,
+.lifeos .topbar .notification-button:hover,
+.lifeos .topbar .mobile-account-trigger:hover {
+  border-color: color-mix(in srgb, var(--accent) 54%, var(--glass-stroke)) !important;
+  background: color-mix(in srgb, var(--accent-soft) 70%, var(--glass-bg)) !important;
+}
+
+/* The controls are utilities, not cards. Keep the container completely transparent. */
+.lifeos .sidebar-controls {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  margin: 10px 2px 0;
+  padding: 7px 2px 2px;
+  border: 0 !important;
+  border-radius: 0 !important;
+  color: var(--muted) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.lifeos .sidebar-controls button {
+  display: inline-flex;
+  min-width: 0;
+  min-height: 30px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 8px;
+  border: 1px solid transparent !important;
+  border-radius: 9px;
+  color: var(--muted) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  font-size: 10px;
+  font-weight: 650;
+  transition: color .16s ease, background .16s ease, border-color .16s ease;
+}
+
+.lifeos .sidebar-controls button:hover {
+  color: var(--foreground) !important;
+  border-color: color-mix(in srgb, var(--glass-stroke) 90%, transparent) !important;
+  background: color-mix(in srgb, var(--accent-soft) 72%, transparent) !important;
+}
+
+.lifeos .sidebar-controls button:focus-visible {
+  outline: 2px solid var(--primary) !important;
+  outline-offset: 2px;
+}
+
+.lifeos .nav-reopen-button {
+  color: var(--foreground) !important;
+  border: 1px solid var(--glass-stroke) !important;
+  background: color-mix(in srgb, var(--glass-bg-strong) 88%, transparent) !important;
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight) !important;
+  backdrop-filter: blur(28px) saturate(170%);
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+}
+
+/* Make sure compact navigation keeps its utility buttons quiet and aligned. */
+.lifeos.nav-mode-compact .sidebar-controls {
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 8px;
+  padding-inline: 0;
+}
+
+.lifeos.nav-mode-compact .sidebar-controls button {
+  width: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+}
+
+/* Main app text and controls keep the same semantic colours in both themes. */
+.lifeos :is(.topbar, .sidebar, .sidebar-bottom, .account-menu-container) {
+  color: var(--foreground);
+}
+
+.lifeos :is(.sidebar-label, .sidebar-section-title, .profile-copy small, .workspace-copy small) {
+  color: var(--muted) !important;
+}
+
+.lifeos :is(input, select, textarea) {
+  color: var(--foreground) !important;
+  background: color-mix(in srgb, var(--input-bg) 94%, transparent) !important;
+  border-color: var(--glass-stroke) !important;
+}
+
+.lifeos :is(input, select, textarea)::placeholder {
+  color: var(--muted) !important;
+  opacity: .9;
+}
+
+.lifeos :is(input, select, textarea):focus-visible {
+  border-color: var(--primary) !important;
+  outline-color: var(--primary) !important;
+}
+
+@media (max-width: 900px) {
+  .lifeos .topbar {
+    margin-inline: 10px;
+    padding-inline: 14px;
+  }
+}
+
+@media (max-width: 600px) {
+  .lifeos .topbar {
+    position: relative;
+    top: auto;
+    min-height: 58px;
+    margin: 8px 8px 0;
+    padding: 0 10px;
+    gap: 7px;
+    border-radius: 16px;
+  }
+
+  .lifeos .topbar-actions {
+    gap: 5px;
+  }
+
+  .lifeos .topbar .date-chip {
+    min-height: 35px;
+    padding-inline: 8px;
+    font-size: 10px;
+  }
+
+  .lifeos .topbar .icon-button,
+  .lifeos .topbar .notification-button,
+  .lifeos .topbar .mobile-account-trigger {
+    width: 35px;
+    min-width: 35px;
+    min-height: 35px;
+    border-radius: 11px;
+  }
+
+  /* Keep compact/hide available as a small floating utility, not a bottom-nav card. */
+  .lifeos .sidebar-controls {
+    position: fixed;
+    right: 12px;
+    bottom: 82px;
+    z-index: 90;
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    gap: 5px;
+    margin: 0;
+    padding: 0;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .lifeos .sidebar-controls button {
+    width: 34px;
+    min-width: 34px;
+    height: 34px;
+    min-height: 34px;
+    padding: 0;
+    border: 1px solid var(--glass-stroke) !important;
+    border-radius: 50%;
+    color: var(--foreground) !important;
+    background: color-mix(in srgb, var(--glass-bg-strong) 80%, transparent) !important;
+    box-shadow: inset 0 1px 0 var(--glass-highlight) !important;
+  }
+
+  .lifeos .sidebar-controls button span {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lifeos .sidebar-controls button,
+  .lifeos .topbar,
+  .lifeos .topbar-actions > * {
+    transition-duration: .01ms !important;
+  }
+}

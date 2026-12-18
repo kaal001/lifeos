@@ -14,11 +14,9 @@ import { createClient } from "@/lib/supabase/client";
 import {
   Activity,
   BarChart3,
-  Bell,
   BookOpen,
   CalendarDays,
   Check,
-  ChevronDown,
   CircleCheck,
   Clock3,
   Droplets,
@@ -34,6 +32,9 @@ import {
   Sparkles,
   Sun,
   EyeOff,
+  Eye,
+  PanelLeftClose,
+  PanelLeftOpen,
   Target,
   Timer,
   TrendingUp,
@@ -42,6 +43,47 @@ import {
 const subscribeToNothing = () => () => {};
 const getClientSnapshot = () => true;
 const getServerSnapshot = () => false;
+type NavigationMode = "expanded" | "compact" | "hidden";
+const NAVIGATION_MODE_KEY = "lifeos-navigation-mode";
+const NAVIGATION_MODE_EVENT = "lifeos-navigation-mode-change";
+let fallbackNavigationMode: NavigationMode = "expanded";
+
+function subscribeToNavigationMode(callback: () => void) {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener(NAVIGATION_MODE_EVENT, callback);
+  window.addEventListener("storage", callback);
+  return () => {
+    window.removeEventListener(NAVIGATION_MODE_EVENT, callback);
+    window.removeEventListener("storage", callback);
+  };
+}
+
+function getNavigationModeSnapshot(): NavigationMode {
+  if (typeof window === "undefined") return "expanded";
+  try {
+    const savedMode = window.localStorage.getItem(NAVIGATION_MODE_KEY);
+    if (savedMode === "expanded" || savedMode === "compact" || savedMode === "hidden") {
+      fallbackNavigationMode = savedMode;
+    }
+  } catch {
+    // Keep the last in-memory preference when storage is unavailable.
+  }
+  return fallbackNavigationMode;
+}
+
+function getNavigationModeServerSnapshot(): NavigationMode {
+  return "expanded";
+}
+
+function setNavigationMode(mode: NavigationMode) {
+  fallbackNavigationMode = mode;
+  try {
+    window.localStorage.setItem(NAVIGATION_MODE_KEY, mode);
+  } catch {
+    // Navigation controls still work for the current page when storage is blocked.
+  }
+  window.dispatchEvent(new Event(NAVIGATION_MODE_EVENT));
+}
 type Theme = "dark" | "light";
 type Priority = "Low" | "Medium" | "High";
 type TaskFilter = "All" | "To do" | "Completed";
@@ -234,11 +276,6 @@ const navigation: NavigationItem[] = [
     section: "WORKSPACE",
   },
   {
-    label: "Goals",
-    icon: <Target size={18} />,
-    section: "WORKSPACE",
-  },
-  {
     label: "Academics",
     icon: <GraduationCap size={18} />,
     section: "LIFE AREAS",
@@ -270,11 +307,6 @@ const WorkspaceLoading = () => (
   <div className="cloud-load-status" role="status">
     Loading workspace...
   </div>
-);
-
-const GoalsWorkspace = dynamic(
-  () => import("@/features/goals/goals-workspace"),
-  { loading: WorkspaceLoading },
 );
 
 const FitnessWorkspace = dynamic(
@@ -310,6 +342,11 @@ const AcademicsWorkspace = dynamic(
 export default function Home() {
     const { requestConfirmation } = useConfirmDialog();
   const [theme, setTheme] = useState<Theme>("dark");
+  const navigationMode = useSyncExternalStore(
+    subscribeToNavigationMode,
+    getNavigationModeSnapshot,
+    getNavigationModeServerSnapshot,
+  );
   const pathname = usePathname();
 const router = useRouter();
 
@@ -317,7 +354,6 @@ const sectionPaths: Record<string, string> = {
   Overview: "/dashboard",
   "My Day": "/my-day",
   Trackers: "/trackers",
-  Goals: "/goals",
   Academics: "/academics",
   Fitness: "/fitness",
   "Walk Tracker": "/fitness/walk",
@@ -330,7 +366,6 @@ const pathSections: Record<string, string> = {
   "/dashboard": "Overview",
   "/my-day": "My Day",
   "/trackers": "Trackers",
-  "/goals": "Goals",
   "/academics": "Academics",
   "/fitness": "Fitness",
   "/fitness/walk": "Walk Tracker",
@@ -344,9 +379,10 @@ const isMounted = useSyncExternalStore(
   getServerSnapshot,
 );
 
-const activeSection = isMounted
+  const activeSection = isMounted
   ? pathSections[pathname] ?? "Overview"
   : "Overview";
+
   const [habits, setHabits] = useState<Habit[]>([]);
   const [isCloudDataLoading, setIsCloudDataLoading] = useState(true);
   const [cloudDataLoadWarning, setCloudDataLoadWarning] = useState<string | null>(null);
@@ -1626,8 +1662,23 @@ async function addTask(event: FormEvent<HTMLFormElement>) {
     router.push(sectionPaths[section] ?? "/");
   }
 
+  function toggleNavigationSize() {
+    setNavigationMode(navigationMode === "compact" ? "expanded" : "compact");
+  }
+
   return (
-    <main className="lifeos">
+    <main
+      className={`lifeos nav-mode-${navigationMode}`}
+      onPointerMove={(event) => {
+        if (event.pointerType !== "mouse") return;
+        document.documentElement.style.setProperty("--lifeos-pointer-x", `${event.clientX}px`);
+        document.documentElement.style.setProperty("--lifeos-pointer-y", `${event.clientY}px`);
+      }}
+      onPointerLeave={() => {
+        document.documentElement.style.setProperty("--lifeos-pointer-x", "50vw");
+        document.documentElement.style.setProperty("--lifeos-pointer-y", "42vh");
+      }}
+    >
       <aside className="sidebar">
         <a
           className="brand"
@@ -1755,7 +1806,21 @@ async function addTask(event: FormEvent<HTMLFormElement>) {
             )}
           </div>
         </div>
+        <div className="sidebar-controls" aria-label="Navigation display controls">
+          <button type="button" onClick={toggleNavigationSize} title={navigationMode === "compact" ? "Expand navigation" : "Make navigation compact"} aria-label={navigationMode === "compact" ? "Expand navigation" : "Make navigation compact"}>
+            {navigationMode === "compact" ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
+            <span>{navigationMode === "compact" ? "Expand" : "Compact"}</span>
+          </button>
+          <button type="button" onClick={() => setNavigationMode("hidden")} title="Hide navigation" aria-label="Hide navigation">
+            <EyeOff size={16} /><span>Hide</span>
+          </button>
+        </div>
       </aside>
+      {navigationMode === "hidden" && (
+        <button className="nav-reopen-button" type="button" onClick={() => setNavigationMode("expanded")} aria-label="Show navigation">
+          <Eye size={16} /><span>Show navigation</span>
+        </button>
+      )}
 
       <section className="main-panel" id="overview">
         <header className="topbar">
@@ -2797,8 +2862,6 @@ async function addTask(event: FormEvent<HTMLFormElement>) {
                 </span>
               </div>
             </section>
-          ) : activeSection === "Goals" ? (
-            <GoalsWorkspace />
           ) : activeSection === "Academics" ? (
             <AcademicsWorkspace />
           ) : (
